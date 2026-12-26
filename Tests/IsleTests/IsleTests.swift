@@ -1,0 +1,179 @@
+import AppKit
+import Testing
+@testable import Isle
+
+// Serialized: the shelf tests share one temporary folder.
+@Suite(.serialized) struct IsleTests {
+
+@Test func clipboardKeepsTenNewestWithoutDuplicates() {
+    let c = Clipboard(pasteboard: .withUniqueName())
+    for i in 1...10 { c.insert("\(i)") }
+    #expect(c.items.count == 10)
+    c.insert("3")
+    #expect(c.items.count == 10 && c.items.first == "3")
+    c.insert("11")
+    #expect(c.items.count == 10 && c.items.first == "11" && !c.items.contains("1") && c.items.contains("2"))
+    c.insert("  \n")
+    #expect(c.items.first == "11")
+}
+
+@Test func clipboardSkipsConcealedAndTransient() {
+    let pb = NSPasteboard.withUniqueName(), c = Clipboard(pasteboard: pb)
+    func copy(_ text: String, marker: String? = nil) {
+        pb.clearContents()
+        pb.setString(text, forType: .string)
+        if let marker { pb.setString("", forType: .init(marker)) }
+        c.check()
+    }
+    copy("plain")
+    copy("secret", marker: "org.nspasteboard.ConcealedType")
+    copy("temporary", marker: "org.nspasteboard.TransientType")
+    #expect(c.items == ["plain"])
+
+    copy("second")
+    c.copy("plain") // clicking an older entry: back on the clipboard, moved to the top, not doubled
+    c.check()
+    #expect(pb.string(forType: .string) == "plain" && c.items == ["plain", "second"])
+}
+
+@Test func shelfExpiresAfterFiveMinutesAndKeepsOriginals() throws {
+    let original = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try Data("x".utf8).write(to: original)
+    defer { try? FileManager.default.removeItem(at: original) }
+    let shelf = Shelf(), copy = try Shelf.makeTemporaryFolder().appending(path: "Image.png")
+    try Data("x".utf8).write(to: copy)
+    let now = Date.now
+    shelf.add([original, copy, original], now: now)
+    #expect(shelf.items.count == 2)
+    shelf.removeExpired(now: now + 299)
+    #expect(shelf.items.count == 2)
+    shelf.removeExpired(now: now + 300)
+    #expect(shelf.items.isEmpty)
+    #expect(FileManager.default.fileExists(atPath: original.path))
+    #expect(!FileManager.default.fileExists(atPath: copy.path))
+}
+
+@Test func dropReadsFilesAndImageData() async {
+    let pb = NSPasteboard.withUniqueName()
+    pb.clearContents()
+    pb.writeObjects([URL(filePath: "/etc/hosts") as NSURL, URL(filePath: "/etc/shells") as NSURL])
+    var files: [URL] = []
+    #expect(DropView.receive(pb) { files = $0 })
+    #expect(files.map(\.lastPathComponent) == ["hosts", "shells"])
+
+    pb.clearContents()
+    pb.setData(NSImage(systemSymbolName: "star", accessibilityDescription: nil)!.tiffRepresentation!, forType: .tiff)
+    let image = await withCheckedContinuation { c in _ = DropView.receive(pb) { c.resume(returning: $0) } }
+    #expect(image.first?.pathExtension == "png" && NSImage(contentsOf: image[0]) != nil)
+
+    pb.clearContents()
+    pb.setString("just text", forType: .string)
+    #expect(!DropView.receive(pb) { _ in })
+}
+
+@Test func multiDayEventsShowOnEachDayOnly() {
+    let day = Calendar.current.dateInterval(of: .day, for: .now)!
+    func event(_ a: TimeInterval, _ b: TimeInterval) -> CalendarStore.Event {
+        .init(id: "", title: "", start: day.start + a, end: day.start + b, allDay: false, color: .red)
+    }
+    #expect(event(-3600, 3600).overlaps(day))
+    #expect(!event(-3600, 0).overlaps(day)) // ends at midnight: yesterday's
+    #expect(event(0, 0).overlaps(day)) // zero length
+    #expect(!event(86400 * 2, 86400 * 2 + 1).overlaps(day))
+}
+
+@Test func keptFilesDoNotExpire() {
+    let shelf = Shelf(), now = Date.now
+    shelf.add([URL(filePath: "/etc/hosts"), URL(filePath: "/etc/shells")], now: now)
+    shelf.toggleKept(shelf.items[0], now: now)
+    shelf.removeExpired(now: now + 9999)
+    #expect(shelf.items.map(\.name) == ["hosts"])
+    shelf.add([URL(filePath: "/etc/hosts")], now: now) // dropped again: still kept
+    #expect(shelf.items.count == 1 && shelf.items[0].expires == nil)
+    shelf.toggleKept(shelf.items[0], now: now)
+    #expect(shelf.items[0].expires == now + 300)
+}
+
+@Test func countdownPausesResumesAndFinishes() async {
+    let timer = Countdown(), now = Date.now
+    let total = timer.left(at: now)
+    timer.start(now: now)
+    #expect(abs(timer.left(at: now + 20) - (total - 20)) < 0.01)
+    timer.pause(now: now + 20)
+    #expect(abs(timer.left(at: now + 500) - (total - 20)) < 0.01)
+    timer.start(now: now + 500)
+    #expect(abs(timer.left(at: now + 510) - (total - 30)) < 0.01)
+    timer.reset()
+    #expect(!timer.active)
+    timer.start(now: now - total) // already over
+    try? await Task.sleep(for: .milliseconds(100))
+    #expect(timer.phase == .finished)
+    timer.reset()
+}
+
+@Test func typedTimesFillFromTheRight() {
+    #expect(Countdown.seconds("130") == 90)
+    #expect(Countdown.seconds("5") == 5)
+    #expect(Countdown.seconds("90") == 90)
+    let timer = Countdown(), old = timer.length
+    defer { UserDefaults.standard.set(old, forKey: "timerSeconds") }
+    func type(_ s: String) { timer.beginTyping(); s.forEach(timer.type); timer.endTyping() }
+    type("0247")
+    #expect(timer.length == 167)
+    type("")
+    #expect(timer.length == 167) // nothing typed keeps the old time
+    timer.adjust(up: true)
+    #expect(timer.length == 180)
+    timer.adjust(up: false)
+    #expect(timer.length == 120)
+    type("99999")
+    #expect(timer.length == Countdown.longest)
+}
+
+@Test func fileActionsMakeNewFilesAndLeaveTheSourceAlone() throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    // 3000 x 1000, left half transparent, right half noise so that it compresses badly
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 3000, pixelsHigh: 1000, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                               isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 12000, bitsPerPixel: 32)!
+    memset(rep.bitmapData!, 0, 12_000_000)
+    for y in 0..<1000 { for x in 1500..<3000 { let p = rep.bitmapData! + y * 12000 + x * 4; (p[0], p[1], p[2], p[3]) = (.random(in: 0...255), 90, 200, 255) } }
+    let source = folder.appending(path: "a b.png"), before = rep.representation(using: .png, properties: [:])!
+    try before.write(to: source)
+
+    #expect(FileAction.available(for: source) == [.zip, .jpeg, .shrink])
+    #expect(FileAction.available(for: URL(filePath: "/x.jpg")) == [.zip, .shrink])
+    #expect(FileAction.available(for: URL(filePath: "/x.pdf")) == [.zip])
+
+    let jpeg = try FileAction.jpeg.run(source, in: folder), image = NSBitmapImageRep(data: try Data(contentsOf: jpeg))!
+    #expect(jpeg.lastPathComponent == "a b.jpg" && image.pixelsWide == 3000 && image.pixelsHigh == 1000)
+    #expect(image.colorAt(x: 100, y: 500)!.brightnessComponent > 0.97) // transparent became white
+
+    let small = try FileAction.shrink.run(source, in: folder), smallData = try Data(contentsOf: small)
+    #expect(NSBitmapImageRep(data: smallData)!.pixelsWide == 2048 && smallData.count < before.count)
+
+    let zip = try FileAction.zip.run(source, in: folder)
+    #expect(try Data(contentsOf: zip).prefix(2) == Data("PK".utf8))
+    #expect(try Data(contentsOf: source) == before)
+    #expect(throws: (any Error).self) { try FileAction.shrink.run(folder.appending(path: "missing.png"), in: folder) }
+}
+
+@Test func colorsBecomeHex() {
+    #expect(ColorPicker.hex(NSColor(srgbRed: 1, green: 0.624, blue: 0.039, alpha: 1)) == "#FF9F0A")
+    #expect(ColorPicker.hex(NSColor(white: 0, alpha: 1)) == "#000000")
+}
+
+@Test func shelfHoldsThreeScreenshots() {
+    let shelf = Shelf()
+    func shot(_ n: Int) { shelf.add([URL(filePath: "/x/\(n).png")], screenshots: true) }
+    shelf.add([URL(filePath: "/etc/hosts")])
+    (1...3).forEach(shot)
+    #expect(shelf.items.count == 4)
+    shot(4)
+    #expect(shelf.items.map(\.name) == ["hosts", "2.png", "3.png", "4.png"])
+    shelf.toggleKept(shelf.items[1]) // keep 2.png: it no longer counts
+    shot(5); shot(6)
+    #expect(shelf.items.map(\.name) == ["hosts", "2.png", "4.png", "5.png", "6.png"])
+}
+}

@@ -1,0 +1,179 @@
+#if DEBUG
+import AppKit
+import QuartzCore
+import SwiftUI
+
+/// Fixtures for checking the design: ISLE_DEMO="files,long" ./build/Isle.app/Contents/MacOS/Isle
+/// Debug builds only. Reads no real data and never touches the real clipboard.
+enum Demo {
+    static let flags = Set((ProcessInfo.processInfo.environment["ISLE_DEMO"] ?? "").split(separator: ",").map(String.init))
+    static let active = !flags.isEmpty
+
+    static func start(_ controllers: [NotchController]) {
+        let spotify = Spotify.shared, calendar = CalendarStore.shared, clipboard = Clipboard.shared
+        let denied = flags.contains("denied"), unknown = flags.contains("unknown"), empty = flags.contains("empty"), long = flags.contains("long")
+
+        if flags.contains("settings") { Main.delegate.showSettings() }
+        if flags.contains("screenshots") { Screenshots.shared.start() }
+        if flags.contains("light") { Appearance.light.apply() }
+        if flags.contains("dark") { Appearance.dark.apply() }
+        spotify.running = !flags.contains("closed")
+        spotify.access = denied ? .denied : unknown ? .unknown : .granted
+        if spotify.running, !flags.contains("stopped") {
+            spotify.playing = !flags.contains("paused")
+            spotify.track = .init(id: "1", title: long ? "The Rise and Fall of a Very Long Song Title That Never Seems to End (Remastered 2026)" : "Weightless",
+                                  artist: long ? "An Orchestra With a Remarkably Long Name, Featuring Several Guests" : "Marconi Union", duration: 485)
+            spotify.setPosition(131)
+            spotify.artwork = NSImage(size: .init(width: 300, height: 300), flipped: false) { r in
+                NSColor.systemIndigo.setFill(); r.fill(); NSColor.systemOrange.setFill(); NSBezierPath(ovalIn: r.insetBy(dx: 70, dy: 70)).fill(); return true
+            }
+        }
+
+        clipboard.access = denied ? .blocked : unknown ? .off : .on
+        if !empty {
+            for i in 1...(flags.contains("few") ? 2 : 10) { clipboard.insert("\(i). " + String(repeating: "A long copied paragraph that runs well past the edge\nof the row and has line breaks. ", count: 40)) }
+            clipboard.insert("https://developer.apple.com/documentation/appkit/nspanel")
+            clipboard.insert("hello@example.com")
+        }
+
+        calendar.access = denied ? .denied : unknown ? .unknown : .granted
+        if !empty {
+            func event(_ day: Int, _ hour: Double, _ length: Double, _ title: String, _ color: Color, allDay: Bool = false) -> CalendarStore.Event {
+                let start = Calendar.current.date(byAdding: .day, value: day, to: calendar.today)! + hour * 3600
+                return .init(id: "\(day)\(title)", title: title, start: start, end: start + length * 3600, allDay: allDay, color: color)
+            }
+            calendar.events = [event(0, 0, 24, "Holiday", .green, allDay: true), event(0, 9, 1, "Breakfast", .orange), event(0, 23, 0.9, long ? "A quarterly planning conversation with everyone" : "Call home", .blue),
+                               event(0, 13, 1.5, "Lunch with Sam", .orange), event(0, 16, 1, "Gym", .purple), event(0, 18, 1, "Dentist", .red)].sorted { ($0.allDay ? 0 : 1, $0.start) < ($1.allDay ? 0 : 1, $1.start) }
+        }
+
+        if flags.contains("shelf") {
+            Shelf.shared.add(["/System/Library/CoreServices/DefaultDesktop.heic", "/System/Applications/Calendar.app", "/etc/hosts", "/System/Library/CoreServices/SystemVersion.plist", "/usr/share/dict/README", "/Library"].map { URL(filePath: $0) })
+        }
+        if flags.contains("kept"), let first = Shelf.shared.items.first { Shelf.shared.toggleKept(first) }
+        if flags.contains("awake") { KeepAwake.shared.toggle() }
+        if flags.contains("peek") { Peek.shared.show(.song(title: spotify.track?.title ?? "", artist: spotify.track?.artist ?? ""), for: 60) }
+        if flags.contains("color") { Peek.shared.show(.color(hex: "#FF9F0A", .orange), for: 60) }
+        if flags.contains("typing") { Countdown.shared.beginTyping(); "3745".forEach(Countdown.shared.type) }
+        if flags.contains("running") { Countdown.shared.start() }
+        if flags.contains("finished") { Countdown.shared.start(now: .now - 86400) }
+        for controller in controllers {
+            if flags.contains("airdrop") { controller.state.dropZone = .airDrop }
+            for (name, section) in [("home", Section.home), ("files", .files), ("clipboard", .clipboard), ("calendar", .calendar), ("timer", .timer)] where flags.contains(name) {
+                controller.state.section = section
+                controller.state.expanded = true
+            }
+            if flags.contains("picker") { AirDrop.send([URL(filePath: "/etc/hosts")]) }
+            if flags.contains("selftest") { Task { await selfTest(controller) } }
+            if flags.contains("hovertest") { Task { await hoverTest(controller) } }
+            if flags.contains("frames") { Task { await measureFrames(controller.state) } }
+            if flags.contains("interrupt") {
+                Task {
+                    for open in [true, false, true, false, true, false] {
+                        try? await Task.sleep(for: .milliseconds(open ? 600 : 160))
+                        controller.state.expanded = open
+                    }
+                }
+            }
+        }
+    }
+
+    /// Clicks through the panel's own event path and prints what changed.
+    private static func selfTest(_ controller: NotchController) async {
+        guard let window = NSApp.windows.first(where: { $0 is NotchPanel }) else { return }
+        func event(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat) {
+            window.sendEvent(NSEvent.mouseEvent(with: type, location: CGPoint(x: x, y: window.frame.height - y), modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+        }
+        func click(_ x: CGFloat, _ y: CGFloat) async {
+            controller.state.expanded = true
+            event(.leftMouseDown, x, y)
+            try? await Task.sleep(for: .milliseconds(60))
+            event(.leftMouseUp, x, y)
+            try? await Task.sleep(for: .milliseconds(350))
+        }
+        func check(_ name: String, _ ok: Bool) { print(ok ? "PASS" : "FAIL", name) }
+        let state = controller.state, spotify = Spotify.shared, clipboard = Clipboard.shared
+        state.expanded = true
+        try? await Task.sleep(for: .milliseconds(700))
+        await click(243, 99); check("play/pause", !spotify.playing)
+        event(.leftMouseDown, 180, 78)
+        for x in stride(from: 180.0, through: 236, by: 20) { event(.leftMouseDragged, x, 78); try? await Task.sleep(for: .milliseconds(30)) }
+        event(.leftMouseDragged, 240, 78); event(.leftMouseUp, 240, 78)
+        try? await Task.sleep(for: .milliseconds(200))
+        let at = spotify.position(at: .now); check("scrub to the middle, got \(Int(at)) of 485", abs(at - 242) < 12)
+        await click(486, 16); check("keep awake on", KeepAwake.shared.on)
+        await click(486, 16); check("keep awake off", !KeepAwake.shared.on)
+        await click(80, 16); check("files tab", state.section == .files)
+        await click(106, 16); check("clipboard tab", state.section == .clipboard)
+        await click(478, 16); check("clear", clipboard.items.isEmpty)
+        await click(132, 16); check("calendar tab", state.section == .calendar)
+        await click(158, 16); check("timer tab", state.section == .timer)
+        await click(456, 74); check("start timer", Countdown.shared.left(at: .now) < Double(Countdown.shared.length))
+        await click(456, 74); if case .paused = Countdown.shared.phase { check("pause timer", true) } else { check("pause timer", false) }
+        await click(372, 74); check("cancel timer", !Countdown.shared.active)
+        controller.state.expanded = true; await click(150, 74); 
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        check("typing takes the keyboard", window.isKeyWindow)
+        check("the app in use stays in front", front != Bundle.main.bundleIdentifier)
+        for (text, code) in [("9", 25), ("5", 23), ("0", 29)] as [(String, UInt16)] {
+            window.sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                              characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code)!)
+        }
+        window.sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                          characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36)!)
+        check("typed 9:50 and return starts it", Countdown.shared.length == 590 && Countdown.shared.active)
+        Countdown.shared.reset()
+        try? await Task.sleep(for: .milliseconds(300))
+        check("keyboard handed back", !window.isKeyWindow && !NSApp.isActive && NSWorkspace.shared.frontmostApplication?.bundleIdentifier == front)
+        await click(54, 16); check("home tab", state.section == .home)
+        check("panel never key, app never active", !window.isKeyWindow && !NSApp.isActive)
+        exit(0)
+    }
+
+    /// Prints the gaps between drawn frames for opening, switching section and closing.
+    private static func measureFrames(_ state: NotchState) async {
+        func run(_ name: String, _ change: () -> Void) async {
+            try? await Task.sleep(for: .milliseconds(900))
+            FrameLog.samples.withLock { $0 = [] }
+            let start = CACurrentMediaTime()
+            change()
+            try? await Task.sleep(for: .milliseconds(900))
+            var frames: [(time: Double, height: Double)] = []
+            for s in FrameLog.samples.withLock({ $0 }) where frames.last?.height != s.height { frames.append(s) }
+            guard frames.count > 2 else { return print(name, "no frames") }
+            let gaps = zip(frames.dropFirst(), frames).map { ($0.time - $1.time) * 1000 }
+            let moving = gaps.prefix { $0 < 100 }.sorted()
+            print(name, "first \(Int((frames[0].time - start) * 1000))ms  frames \(frames.count)  median \(String(format: "%.1f", moving[moving.count / 2]))ms  worst \(String(format: "%.1f", moving.last!))ms  over 12ms: \(moving.filter { $0 > 12 }.count)  peak height \(Int(frames.map(\.height).max()!))")
+        }
+        for _ in 0..<3 {
+            state.section = .home
+            state.mounted = true // as the hover delay does
+            await run("open    ") { state.expanded = true }
+            await run("calendar") { state.section = .calendar }
+            await run("home    ") { state.section = .home }
+            await run("close   ") { state.expanded = false }
+        }
+        exit(0)
+    }
+
+    /// Feeds the hover logic a quick pass and then a real dwell. Keep the pointer away from the notch.
+    private static func hoverTest(_ controller: NotchController) async {
+        let state = controller.state, frame = NSScreen.screens[0].frame
+        let notch = CGPoint(x: frame.midX, y: frame.maxY - 5), away = CGPoint(x: frame.midX, y: frame.midY)
+        func wait(_ ms: Int) async { try? await Task.sleep(for: .milliseconds(ms)) }
+        func check(_ name: String, _ ok: Bool) { print(ok ? "PASS" : "FAIL", name) }
+        await wait(500)
+        controller.track(notch); await wait(60)
+        check("content ready before opening", state.mounted && !state.expanded)
+        controller.track(away); await wait(300)
+        check("quick pass does not open", !state.expanded)
+        await wait(600); check("content dropped after a quick pass", !state.mounted)
+        controller.track(notch); await wait(200)
+        check("dwell opens home", state.expanded && state.section == .home)
+        controller.track(away); await wait(300)
+        check("leaving closes", !state.expanded)
+        await wait(700); check("content dropped after closing", !state.mounted)
+        exit(0)
+    }
+}
+#endif
