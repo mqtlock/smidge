@@ -14,6 +14,8 @@
 
 </div>
 
+<br>
+
 Rest the pointer on the notch and it opens. Move away and it closes. Isle doesn't take focus from the app you are using, and clicks around it go through as usual.
 
 ## Drop files on it
@@ -42,7 +44,7 @@ Isle follows your Mac, or stays the way you set it.
 
 ## Everything it does
 
-| | |
+| Feature | What you get |
 | --- | --- |
 | **Spotify and Apple Music** | Artwork, seek bar and controls for whichever you played last. No login, and Isle never opens either app by itself. |
 | **File shelf** | Holds files and images from your browser. Zip a file, convert an image to JPG or make it smaller, always as a new file. |

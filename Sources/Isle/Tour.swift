@@ -70,7 +70,7 @@ enum Tour {
         switch name {
         case "hero":
             await wait(0.7)
-            await move(300, 22); await wait(0.1); open(.home); await wait(1.3)
+            await move(300, 22); await wait(0.1); open(.home); await wait(0.8); log("poster"); await wait(0.5)
             await click(291, 99) { play(1) }; await wait(1.4)
             await click(106, 16); await wait(1)
             await click(150, 80, 0.35); await wait(1.1)
@@ -82,23 +82,23 @@ enum Tour {
             await wait(0.4)
             log("grab \(files()[1].path)"); await move(330, 75, 0.9)
             open(.files); state.dropZone = .shelf; await move(230, 95, 0.6); await wait(0.3)
-            log("drop"); state.dropZone = nil; Shelf.shared.add([files()[1]]); await wait(1.6)
+            log("drop"); state.dropZone = nil; Shelf.shared.add([files()[1]]); await wait(0.6); log("poster"); await wait(1.3)
             await move(420, 225, 0.6); controller.collapse(); await wait(1)
         case "glance":
             await wait(0.8)
-            play(1); Peek.shared.show(.song(title: songs[1].title, artist: songs[1].artist), for: 2); await wait(2.9)
+            play(1); Peek.shared.show(.song(title: songs[1].title, artist: songs[1].artist), for: 2); await wait(0.7); log("poster"); await wait(2.2)
             Peek.shared.show(.color(hex: "#F0647A", .init(red: 0.94, green: 0.39, blue: 0.48)), for: 1.8); await wait(2.7)
             countdown.start(); await wait(1.2)
             KeepAwake.shared.toggle(); await wait(1.8)
         case "look":
             open(.home)
-            await wait(1.5)
+            await wait(0.8); log("poster"); await wait(1.2)
             Appearance.light.apply(); await wait(1.9)
             open(.calendar); await wait(1.5)
             Appearance.dark.apply(); await wait(1.5)
         default: // timer
             open(.timer)
-            await wait(0.7)
+            await wait(0.8); log("poster"); await wait(0.4)
             await click(150, 74); await wait(0.3)
             for digit in "2500" { countdown.type(digit); await wait(0.22) }
             await wait(0.4)

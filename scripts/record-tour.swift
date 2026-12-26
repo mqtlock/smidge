@@ -147,8 +147,10 @@ struct APNG {
         }
 
         var png = APNG(), shown = [UInt8](), pending: (raw: [UInt8], x: Int, y: Int, w: Int, h: Int)?, ticks = 0
-        for n in 0...Int((end - start) * fps) {
-            let next = autoreleasepool { scene(start + Double(n) / fps) }
+        // It loops, so it can begin at the moment that makes the best still picture.
+        let total = Int((end - start) * fps), first = Int(((time("poster") ?? start) - start) * fps)
+        for n in 0..<total {
+            let next = autoreleasepool { scene(start + Double((n + first) % total) / fps) }
             var (x0, y0, x1, y1) = (W, H, -1, -1)
             if shown.isEmpty { (x0, y0, x1, y1) = (0, 0, W - 1, H - 1) } else {
                 next.withUnsafeBytes { a in shown.withUnsafeBytes { b in
