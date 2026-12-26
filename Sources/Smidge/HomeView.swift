@@ -45,7 +45,7 @@ struct HomeView: View {
     }
 }
 
-private struct PlayerView: View {
+struct PlayerView: View {
     let track: Player.Track
     private let player = Player.shared
 

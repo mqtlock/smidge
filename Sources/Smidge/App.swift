@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Agent.listen()
         Agent.repair()
         Snip.registerHotKey()
+        LockPlayer.shared.start()
     }
 
     func applicationWillTerminate(_ notification: Notification) { Shelf.shared.removeTemporaryFiles() }

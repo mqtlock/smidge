@@ -49,6 +49,7 @@ Smidge follows your Mac, or stays the way you set it.
 | Feature | What you get |
 | --- | --- |
 | **Spotify and Apple Music** | Artwork, seek bar and controls for whichever you played last. No login, and Smidge never opens either app by itself. |
+| **Lock screen player** | The song, its cover and the controls above your password, on glass that takes the colors of your wallpaper. Turn it off in Settings. |
 | **File shelf** | Holds files and images from your browser. Zip a file, convert an image to JPG or make it smaller, always as a new file. |
 | **Screenshots** | Option-Shift-4 freezes the screen so you can drag out an area. It is copied, saved in Pictures/Screenshots and put on the shelf. Your last three screenshots land there by themselves, however you take them. |
 | **Claude Code is done** | A notice drops from the notch when it finishes. Turn it on in Settings. |

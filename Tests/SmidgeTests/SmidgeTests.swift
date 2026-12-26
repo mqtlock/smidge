@@ -233,3 +233,8 @@ import Testing
     let pasted = try #require(board.readObjects(forClasses: [NSImage.self])?.first as? NSImage)
     #expect(pasted.representations.first?.pixelsWide == rep.pixelsWide)
 }
+
+@Test func lockPlayerSitsCenteredAboveThePassword() {
+    let frame = LockPlayer.frame(in: CGRect(x: 100, y: -50, width: 1512, height: 982))
+    #expect(frame.midX == 856 && frame.minY == 200)
+}

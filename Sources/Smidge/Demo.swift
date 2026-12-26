@@ -54,6 +54,7 @@ enum Demo {
         if flags.contains("peek") { Peek.shared.show(.song(title: player.track?.title ?? "", artist: player.track?.artist ?? ""), for: 60) }
         if flags.contains("done") { Agent.show("Claude", "smidge-website") }
         if flags.contains("snip"), let image = Tour.cover(false).cgImage(forProposedRect: nil, context: nil, hints: nil) { Snip.choose(from: [(NSScreen.screens[0], image)]) }
+        if flags.contains("lock") { LockPlayer.shared.show() }
         if flags.contains("listen") { Agent.listen() }
         if flags.contains("color") { Peek.shared.show(.color(hex: "#FF9F0A", .orange), for: 60) }
         if flags.contains("typing") { Countdown.shared.beginTyping(); "3745".forEach(Countdown.shared.type) }
@@ -130,6 +131,17 @@ enum Demo {
         try? await Task.sleep(for: .milliseconds(300))
         check("keyboard handed back", !window.isKeyWindow && !NSApp.isActive && NSWorkspace.shared.frontmostApplication?.bundleIdentifier == front)
         await click(54, 16); check("home tab", state.section == .home)
+        LockPlayer.shared.show()
+        try? await Task.sleep(for: .milliseconds(300))
+        if let lock = NSApp.windows.first(where: { $0 is NotchPanel && $0.isVisible && $0.frame.size == LockPlayer.frame(in: .zero).size }) {
+            let was = player.playing
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                lock.sendEvent(NSEvent.mouseEvent(with: type, location: CGPoint(x: 150, y: 28), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                  windowNumber: lock.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+                try? await Task.sleep(for: .milliseconds(80))
+            }
+            check("lock screen play/pause", player.playing != was)
+        } else { check("lock screen player opens", false) }
         await snipTest(check)
         check("panel never key, app never active", !window.isKeyWindow && !NSApp.isActive)
         exit(0)

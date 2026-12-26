@@ -62,6 +62,7 @@ enum Appearance: String, CaseIterable {
 
 struct SettingsView: View {
     @AppStorage(Appearance.key) private var appearance = Appearance.system
+    @AppStorage(LockPlayer.key) private var lockPlayer = true
     @State private var login = LoginItem.enabled
     @State private var claude = Agent.connected
 
@@ -73,6 +74,7 @@ struct SettingsView: View {
                     LoginItem.set(on)
                     login = LoginItem.enabled
                 }
+            Toggle("Show music on the lock screen", isOn: $lockPlayer)
             Picker("Appearance", selection: $appearance) {
                 ForEach(Appearance.allCases, id: \.self) { Text($0.rawValue) }
             }
