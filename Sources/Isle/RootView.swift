@@ -80,7 +80,7 @@ struct RootView: View {
                 PeekView(content: content)
                     .environment(\.colorScheme, .dark)
                     .padding(.horizontal, 16)
-                    .frame(width: size.width, height: NotchState.peekHeight - 4)
+                    .frame(width: size.width, height: content.height - 4)
                     .padding(.top, state.notch.height)
                     .id(content)
                     .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.25).delay(0.12)),

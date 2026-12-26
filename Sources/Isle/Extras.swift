@@ -23,11 +23,17 @@ import SwiftUI
 /// One line that slides out under the closed notch for a moment.
 @Observable final class Peek {
     static let shared = Peek()
-    enum Content: Hashable { case song(title: String, artist: String), color(hex: String, Color) }
+    enum Content: Hashable {
+        case song(title: String, artist: String), color(hex: String, Color), note(icon: String, title: String, detail: String)
+        var isNote: Bool { if case .note = self { true } else { false } }
+        var height: CGFloat { isNote ? 48 : 28 }
+    }
     private(set) var content: Content?
     @ObservationIgnored private var hiding: Task<Void, Never>?
 
     func show(_ content: Content, for seconds: Double = 2.6) {
+        // A song that happens to change must not cover a message.
+        if self.content?.isNote == true, !content.isNote { return }
         self.content = content
         hiding?.cancel()
         hiding = Task {
@@ -49,6 +55,13 @@ struct PeekView: View {
             case .color(let hex, let color):
                 Circle().fill(color).frame(width: 13, height: 13)
                 Text(hex).fontWeight(.medium).monospaced()
+            case .note(let icon, let title, let detail):
+                Image(systemName: icon).font(.system(size: 22, weight: .medium)).foregroundStyle(.white).padding(.trailing, 3)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: title).font(.system(size: 13, weight: .semibold))
+                    if !detail.isEmpty { Text(verbatim: detail).foregroundStyle(Color.secondaryText) }
+                }
+                Spacer(minLength: 0)
             }
         }
         .font(.system(size: 12))

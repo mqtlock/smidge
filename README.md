@@ -48,13 +48,21 @@ Isle follows your Mac, or stays the way you set it.
 | --- | --- |
 | **Spotify and Apple Music** | Artwork, seek bar and controls for whichever you played last. No login, and Isle never opens either app by itself. |
 | **File shelf** | Holds files and images from your browser. Zip a file, convert an image to JPG or make it smaller, always as a new file. |
-| **Screenshots** | Your last three land on the shelf by themselves. |
+| **Screenshots** | Option-Shift-4 freezes the screen so you can drag out an area. It is copied, saved in Pictures/Screenshots and put on the shelf. Your last three screenshots land there by themselves, however you take them. |
+| **Claude Code is done** | A notice drops from the notch when it finishes. Turn it on in Settings. |
+| **CPU, RAM and storage** | On Home, measured only while the panel is open. |
 | **AirDrop** | Drop a file on the AirDrop side, or send what is on the shelf. |
 | **Clipboard** | Your last 10 copied texts. Click one to copy it again. |
 | **Calendar** | Today's events from Apple Calendar, read-only. |
 | **Timer** | Any length up to 3 hours. |
 | **Keep awake** | One click stops the Mac from sleeping when idle. |
 | **Color picker** | Pick any color on screen and its hex code is copied. |
+
+Anything else can send a notice too, such as a long build:
+
+```sh
+make; /Applications/Isle.app/Contents/MacOS/Isle done "Build" "my project"
+```
 
 It also works over fullscreen apps, respects Reduce Motion, and shows a small floating pill on screens without a notch.
 
@@ -79,7 +87,9 @@ It creates a self-signed certificate in its own keychain, in `~/Library/Applicat
 
 ## Privacy
 
-No accounts, analytics or tracking. The only thing Isle fetches from the internet is Spotify album artwork. Clipboard history stays in memory, is never written to disk, and skips entries that password managers mark as private.
+No accounts, analytics or tracking. The only thing Isle fetches from the internet is Spotify album artwork. Clipboard history stays in memory, is never written to disk, and skips entries that password managers mark as private. The Claude Code switch adds one hook to `~/.claude/settings.json`, keeps a copy of the file as it was, and takes the hook out again when you turn it off.
+
+It is light: about 40 MB of memory, and under 1% of one processor core while closed (14-inch MacBook Pro, M5).
 
 Isle asks for each permission only when you first use that feature, and the rest keeps working if you say no.
 
@@ -88,6 +98,7 @@ Isle asks for each permission only when you first use that feature, and the rest
 | Automation (Spotify, Music) | Showing the current song and controlling playback |
 | Calendars | Showing today's events |
 | Paste from Other Apps | Clipboard history |
+| Screen Recording | Taking a screenshot with Option-Shift-4 |
 | Files and Folders | Previewing screenshots, if macOS asks |
 
 ## Development

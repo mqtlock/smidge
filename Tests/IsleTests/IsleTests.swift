@@ -193,3 +193,39 @@ import Testing
     #expect(music == .init(id: "FFFFFFFFFFFFFFFE", title: "A", artist: "B", duration: 185.5))
 }
 }
+
+@Test func claudeHookIsAddedAndRemovedWithoutTouchingTheRest() throws {
+    let mine = #"{"model":"opus","hooks":{"Stop":[{"hooks":[{"type":"command","command":"say hi"}]}],"PreToolUse":[]}}"#
+    let command = #""/Applications/Isle.app/Contents/MacOS/Isle" done Claude --hook"#
+    let on = try Agent.edit(Data(mine.utf8), command: command), twice = try Agent.edit(on, command: command)
+    #expect(Agent.isConnected(on) && on == twice && !Agent.isConnected(Data(mine.utf8)))
+    let off = try Agent.edit(on, command: nil)
+    #expect(try JSONSerialization.jsonObject(with: off) as? NSDictionary == JSONSerialization.jsonObject(with: Data(mine.utf8)) as? NSDictionary)
+    #expect(try Agent.edit(Agent.edit(Data("{}".utf8), command: command), command: nil) == Agent.edit(Data("{}".utf8), command: nil))
+    for bad in ["", "[]", "{ // comment\n}", #"{"hooks":[]}"#, #"{"hooks":{"Stop":"x"}}"#] {
+        #expect(throws: (any Error).self) { try Agent.edit(Data(bad.utf8), command: command) }
+    }
+    #expect(Agent.project(from: Data(#"{"cwd":"/a/my app"}"#.utf8)) == "my app" && Agent.project(from: Data("x".utf8)) == "")
+}
+
+@Test func screenshotAreaBecomesPixels() {
+    let view = CGSize(width: 100, height: 50), image = CGSize(width: 200, height: 100)
+    #expect(Snip.pixels(CGRect(x: 0, y: 40, width: 20, height: 10), in: view, image: image) == CGRect(x: 0, y: 0, width: 40, height: 20))
+    #expect(Snip.pixels(CGRect(x: 90, y: 0, width: 30, height: 10), in: view, image: image) == CGRect(x: 180, y: 80, width: 20, height: 20))
+}
+
+@Test func statsAreInRange() throws {
+    #expect(Stats.load(.init(busy: 10, total: 100), .init(busy: 35, total: 200)) == 0.25)
+    #expect(Stats.load(.init(busy: 10, total: 100), .init(busy: 10, total: 100)) == nil)
+    #expect((0.05...1).contains(Stats.memoryInUse()))
+    #expect(Stats.disk().free > 0 && (0...1).contains(Stats.disk().used))
+    #expect(try #require(Stats.ticks()).total > 0)
+}
+
+@Test func screenshotIsCopiedAsAPicture() throws {
+    let board = NSPasteboard.withUniqueName(), rep = NSBitmapImageRep(cgImage: Tour.cover(false).cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+    defer { board.releaseGlobally() }
+    #expect(Snip.copy(try #require(rep.representation(using: .png, properties: [:])), to: board))
+    let pasted = try #require(board.readObjects(forClasses: [NSImage.self])?.first as? NSImage)
+    #expect(pasted.representations.first?.pixelsWide == rep.pixelsWide)
+}

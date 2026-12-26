@@ -3,6 +3,7 @@ import AppKit
 @main enum Main {
     static let delegate = AppDelegate()
     static func main() {
+        if Agent.send(CommandLine.arguments) { return }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         app.delegate = delegate
@@ -39,6 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func resumeWatching() {
         Clipboard.shared.resume()
         Screenshots.shared.start()
+        Agent.listen()
+        Snip.registerHotKey()
     }
 
     func applicationWillTerminate(_ notification: Notification) { Shelf.shared.removeTemporaryFiles() }

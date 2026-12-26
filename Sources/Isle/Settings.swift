@@ -63,6 +63,7 @@ enum Appearance: String, CaseIterable {
 struct SettingsView: View {
     @AppStorage(Appearance.key) private var appearance = Appearance.system
     @State private var login = LoginItem.enabled
+    @State private var claude = Agent.connected
 
     var body: some View {
         Form {
@@ -77,11 +78,23 @@ struct SettingsView: View {
             }
             .pickerStyle(.segmented)
             .onChange(of: appearance) { appearance.apply() }
+            if Agent.claudeInstalled {
+                Toggle(isOn: $claude) {
+                    Text("Tell me when Claude Code is done")
+                    Text("Adds a hook to Claude Code's settings.")
+                }
+                .onChange(of: claude) { _, on in
+                    guard on != Agent.connected else { return }
+                    do { try Agent.setConnected(on) } catch { NSApp.presentError(error) }
+                    claude = Agent.connected
+                }
+            }
             SwiftUI.Section("Permissions") {
                 ForEach(MusicApp.allCases, id: \.self) { app in
                     row(app.name, Player.shared.permissions[app] == .granted, pane: "Automation")
                 }
                 row("Calendar", CalendarStore.shared.access == .granted, pane: "Calendars")
+                row("Screenshots", CGPreflightScreenCaptureAccess(), pane: "ScreenCapture")
                 row("Clipboard", Clipboard.shared.access == .on, pane: "Pasteboard")
             }
         }

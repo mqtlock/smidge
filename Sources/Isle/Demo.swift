@@ -52,6 +52,9 @@ enum Demo {
         if flags.contains("kept"), let first = Shelf.shared.items.first { Shelf.shared.toggleKept(first) }
         if flags.contains("awake") { KeepAwake.shared.toggle() }
         if flags.contains("peek") { Peek.shared.show(.song(title: player.track?.title ?? "", artist: player.track?.artist ?? ""), for: 60) }
+        if flags.contains("done") { Agent.show("Claude", "isle-website") }
+        if flags.contains("snip"), let image = Tour.cover(false).cgImage(forProposedRect: nil, context: nil, hints: nil) { Snip.choose(from: [(NSScreen.screens[0], image)]) }
+        if flags.contains("listen") { Agent.listen() }
         if flags.contains("color") { Peek.shared.show(.color(hex: "#FF9F0A", .orange), for: 60) }
         if flags.contains("typing") { Countdown.shared.beginTyping(); "3745".forEach(Countdown.shared.type) }
         if flags.contains("running") { Countdown.shared.start() }
@@ -96,10 +99,10 @@ enum Demo {
         let state = controller.state, player = Player.shared, clipboard = Clipboard.shared
         state.expanded = true
         try? await Task.sleep(for: .milliseconds(700))
-        await click(243, 99); check("play/pause", !player.playing)
-        event(.leftMouseDown, 180, 78)
-        for x in stride(from: 180.0, through: 236, by: 20) { event(.leftMouseDragged, x, 78); try? await Task.sleep(for: .milliseconds(30)) }
-        event(.leftMouseDragged, 240, 78); event(.leftMouseUp, 240, 78)
+        await click(243, 119); check("play/pause", !player.playing)
+        event(.leftMouseDown, 180, 98)
+        for x in stride(from: 180.0, through: 236, by: 20) { event(.leftMouseDragged, x, 98); try? await Task.sleep(for: .milliseconds(30)) }
+        event(.leftMouseDragged, 240, 98); event(.leftMouseUp, 240, 98)
         try? await Task.sleep(for: .milliseconds(200))
         let at = player.position(at: .now); check("scrub to the middle, got \(Int(at)) of 485", abs(at - 242) < 12)
         await click(486, 16); check("keep awake on", KeepAwake.shared.on)
@@ -127,8 +130,31 @@ enum Demo {
         try? await Task.sleep(for: .milliseconds(300))
         check("keyboard handed back", !window.isKeyWindow && !NSApp.isActive && NSWorkspace.shared.frontmostApplication?.bundleIdentifier == front)
         await click(54, 16); check("home tab", state.section == .home)
+        await snipTest(check)
         check("panel never key, app never active", !window.isKeyWindow && !NSApp.isActive)
         exit(0)
+    }
+
+    /// Drags an area out of a sample picture. Covers the screen for a second.
+    private static func snipTest(_ check: (String, Bool) -> Void) async {
+        func wait(_ ms: Int) async { try? await Task.sleep(for: .milliseconds(ms)) }
+        let screen = NSScreen.screens[0], front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        guard let image = Tour.cover(false).cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+        Snip.choose(from: [(screen, image)])
+        guard let panel = NSApp.windows.first(where: { $0.level == .screenSaver && $0.isVisible }) else { return check("overlay opens", false) }
+        func send(_ type: NSEvent.EventType, _ x: Double, _ y: Double) async {
+            panel.sendEvent(NSEvent.mouseEvent(with: type, location: CGPoint(x: x * screen.frame.width, y: y * screen.frame.height), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                               windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+            await wait(40)
+        }
+        await send(.leftMouseDown, 0.25, 0.25); await send(.leftMouseUp, 0.25, 0.25)
+        check("a click alone takes nothing", panel.isVisible)
+        await send(.leftMouseDown, 0.25, 0.25); await send(.leftMouseDragged, 0.75, 0.75)
+        print("SNIPWINDOW", panel.windowNumber); fflush(stdout); await wait(700)
+        await send(.leftMouseUp, 0.75, 0.75)
+        check("dragging takes the area", !panel.isVisible && Peek.shared.content == .note(icon: "camera.viewfinder", title: "Screenshot copied", detail: "\(image.width / 2) × \(image.height / 2)"))
+        await wait(200)
+        check("the app in use stays in front", NSWorkspace.shared.frontmostApplication?.bundleIdentifier == front && !NSApp.isActive)
     }
 
     /// Prints the gaps between drawn frames for opening, switching section and closing.

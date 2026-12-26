@@ -71,7 +71,7 @@ enum Tour {
         case "hero":
             await wait(0.7)
             await move(300, 22); await wait(0.1); open(.home); await wait(0.8); log("poster"); await wait(0.5)
-            await click(291, 99) { play(1) }; await wait(1.4)
+            await click(291, 119) { play(1) }; await wait(1.4)
             await click(106, 16); await wait(1)
             await click(150, 80, 0.35); await wait(1.1)
             await click(132, 16); await wait(1.5)

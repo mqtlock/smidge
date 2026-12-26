@@ -28,7 +28,6 @@ enum DropZone { case shelf, airDrop }
 /// What one screen's island is showing. Everything visible is derived from this.
 @Observable final class NotchState {
     static let panelWidth: CGFloat = 480
-    static let peekHeight: CGFloat = 28
     static let padding: CGFloat = 16
     static let airDropWidth: CGFloat = 92
 
@@ -61,8 +60,9 @@ enum DropZone { case shelf, airDrop }
         }
     }
 
-    /// Every section is the same height, except that the clipboard grows with what it holds.
+    /// Every section is the same height, except that Home adds a row and the clipboard grows with what it holds.
     var contentHeight: CGFloat {
+        if section == .home { return 94 + StatsRow.height }
         guard section == .clipboard, Clipboard.shared.access == .on else { return 94 }
         return max(94, CGFloat(Clipboard.shared.items.count) * ClipboardView.rowHeight + 16)
     }
@@ -77,7 +77,7 @@ enum DropZone { case shelf, airDrop }
     /// Size of the black body, without the flares.
     var bodySize: CGSize {
         if expanded { return CGSize(width: Self.panelWidth, height: headerHeight + contentHeight) }
-        if Peek.shared.content != nil { return CGSize(width: notch.width + max(wing, 40) * 2, height: notch.height + Self.peekHeight) }
+        if let peek = Peek.shared.content { return CGSize(width: notch.width + max(wing, 40) * 2, height: notch.height + peek.height) }
         return CGSize(width: notch.width + wing * 2, height: notch.height)
     }
     var flare: CGFloat {

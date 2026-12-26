@@ -2,7 +2,8 @@ import SwiftUI
 
 struct HomeView: View {
     static let artSize: CGFloat = 74
-    static let topPadding: CGFloat = 5
+    /// Down to the artwork, which RootView draws.
+    static let topPadding: CGFloat = 5 + StatsRow.height
 
     let state: NotchState
     private let player = Player.shared
@@ -27,6 +28,7 @@ struct HomeView: View {
         }
         .frame(height: Self.artSize)
         .padding(.top, Self.topPadding)
+        .overlay(alignment: .top) { StatsRow().padding(.top, 3) }
         .padding(.horizontal, NotchState.padding)
     }
 
