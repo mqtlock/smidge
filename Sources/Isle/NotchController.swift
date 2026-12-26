@@ -120,7 +120,7 @@ final class NotchController {
     }
 
     private func prepare(_ section: Section) {
-        if section == .home { Spotify.shared.refresh() }
+        if section == .home { Player.shared.refresh() }
         state.section = section
         state.mounted = true
     }

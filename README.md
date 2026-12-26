@@ -11,7 +11,7 @@ Closed, Isle is the notch. Rest the pointer on it and it opens. Move away and it
 
 ## What it does
 
-- **Spotify.** Artwork, scrubbing and playback controls. A new song's title slides out for a moment. No API key or login, and Isle never launches Spotify.
+- **Spotify and Apple Music.** Artwork, scrubbing and playback controls for whichever you played last. A new song's title slides out for a moment. No API key or login, and Isle never launches either app.
 - **File shelf.** Drag files or browser images to the notch, then drag them out anywhere. Each stays 5 minutes unless you pin it. The files you drop are never moved, changed or deleted.
 - **Screenshots.** Your last three land on the shelf by themselves.
 - **File actions.** Zip a file, convert an image to JPG or make it smaller. The result is always a new file.
@@ -48,14 +48,14 @@ Isle asks for each one only when you first use that feature. Everything else kee
 
 | Permission | Used for |
 | --- | --- |
-| Automation (Spotify) | Reading the current song and controlling playback |
+| Automation (Spotify, Music) | Reading the current song and controlling playback |
 | Calendars | Showing today's events |
 | Paste from Other Apps | Clipboard history |
 | Files and Folders | Previewing screenshots, if macOS asks |
 
 ## Privacy
 
-No accounts, analytics or tracking. The only thing Isle fetches from the internet is album artwork, from the address Spotify gives it. Clipboard history is never written to disk.
+No accounts, analytics or tracking. The only thing Isle fetches from the internet is Spotify album artwork, from the address Spotify gives it. Clipboard history is never written to disk.
 
 ## Development
 

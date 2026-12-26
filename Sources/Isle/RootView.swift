@@ -15,7 +15,7 @@ extension Color {
 
 struct RootView: View {
     let state: NotchState
-    private let spotify = Spotify.shared
+    private let player = Player.shared
     private let countdown = Countdown.shared
     private let awake = KeepAwake.shared
     private let peek = Peek.shared
@@ -30,7 +30,7 @@ struct RootView: View {
     }
 
     var body: some View {
-        let playing = spotify.playing
+        let playing = player.playing
         let size = state.bodySize
         let flare = state.flare
         let shape = NotchShape(flare: flare, radius: state.radius)
@@ -120,8 +120,8 @@ struct RootView: View {
         let start = peek.content != nil ? max(40 - state.wing, 0) : 0 // a peek may be wider than the wings
         let side = open ? HomeView.artSize : small
         let inset = open ? NotchState.padding : start + (state.wing - group) / 2
-        let visible = open ? state.section == .home && spotify.showsTrack : playing
-        ArtworkView(image: spotify.artwork, radius: open ? 12 : 5)
+        let visible = open ? state.section == .home && player.showsTrack : playing
+        ArtworkView(image: player.artwork, radius: open ? 12 : 5)
             .frame(width: side, height: side)
             .padding(.leading, inset)
             .padding(.top, open ? state.headerHeight + HomeView.topPadding : (state.notch.height - small) / 2)
@@ -214,7 +214,7 @@ struct PanelView: View {
                 ForEach(Section.allCases, id: \.self) { section in
                     IconButton(icon: section.icon, label: section.name, selected: state.section == section) {
                         state.section = section
-                        if section == .home { Spotify.shared.refresh() }
+                        if section == .home { Player.shared.refresh() }
                     }
                 }
                 Spacer()

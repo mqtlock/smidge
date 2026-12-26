@@ -10,21 +10,22 @@ enum Demo {
     static let active = !flags.isEmpty
 
     static func start(_ controllers: [NotchController]) {
-        let spotify = Spotify.shared, calendar = CalendarStore.shared, clipboard = Clipboard.shared
+        let player = Player.shared, calendar = CalendarStore.shared, clipboard = Clipboard.shared
         let denied = flags.contains("denied"), unknown = flags.contains("unknown"), empty = flags.contains("empty"), long = flags.contains("long")
 
         if flags.contains("settings") { Main.delegate.showSettings() }
         if flags.contains("screenshots") { Screenshots.shared.start() }
         if flags.contains("light") { Appearance.light.apply() }
         if flags.contains("dark") { Appearance.dark.apply() }
-        spotify.running = !flags.contains("closed")
-        spotify.access = denied ? .denied : unknown ? .unknown : .granted
-        if spotify.running, !flags.contains("stopped") {
-            spotify.playing = !flags.contains("paused")
-            spotify.track = .init(id: "1", title: long ? "The Rise and Fall of a Very Long Song Title That Never Seems to End (Remastered 2026)" : "Weightless",
+        if flags.contains("music") { player.app = .appleMusic }
+        player.running = flags.contains("closed") ? [] : [player.app]
+        player.permissions = [player.app: denied ? .denied : unknown ? .unknown : .granted]
+        if !player.running.isEmpty, !flags.contains("stopped") {
+            player.playing = !flags.contains("paused")
+            player.track = .init(id: "1", title: long ? "The Rise and Fall of a Very Long Song Title That Never Seems to End (Remastered 2026)" : "Weightless",
                                   artist: long ? "An Orchestra With a Remarkably Long Name, Featuring Several Guests" : "Marconi Union", duration: 485)
-            spotify.setPosition(131)
-            spotify.artwork = NSImage(size: .init(width: 300, height: 300), flipped: false) { r in
+            player.setPosition(131)
+            player.artwork = NSImage(size: .init(width: 300, height: 300), flipped: false) { r in
                 NSColor.systemIndigo.setFill(); r.fill(); NSColor.systemOrange.setFill(); NSBezierPath(ovalIn: r.insetBy(dx: 70, dy: 70)).fill(); return true
             }
         }
@@ -51,7 +52,7 @@ enum Demo {
         }
         if flags.contains("kept"), let first = Shelf.shared.items.first { Shelf.shared.toggleKept(first) }
         if flags.contains("awake") { KeepAwake.shared.toggle() }
-        if flags.contains("peek") { Peek.shared.show(.song(title: spotify.track?.title ?? "", artist: spotify.track?.artist ?? ""), for: 60) }
+        if flags.contains("peek") { Peek.shared.show(.song(title: player.track?.title ?? "", artist: player.track?.artist ?? ""), for: 60) }
         if flags.contains("color") { Peek.shared.show(.color(hex: "#FF9F0A", .orange), for: 60) }
         if flags.contains("typing") { Countdown.shared.beginTyping(); "3745".forEach(Countdown.shared.type) }
         if flags.contains("running") { Countdown.shared.start() }
@@ -92,15 +93,15 @@ enum Demo {
             try? await Task.sleep(for: .milliseconds(350))
         }
         func check(_ name: String, _ ok: Bool) { print(ok ? "PASS" : "FAIL", name) }
-        let state = controller.state, spotify = Spotify.shared, clipboard = Clipboard.shared
+        let state = controller.state, player = Player.shared, clipboard = Clipboard.shared
         state.expanded = true
         try? await Task.sleep(for: .milliseconds(700))
-        await click(243, 99); check("play/pause", !spotify.playing)
+        await click(243, 99); check("play/pause", !player.playing)
         event(.leftMouseDown, 180, 78)
         for x in stride(from: 180.0, through: 236, by: 20) { event(.leftMouseDragged, x, 78); try? await Task.sleep(for: .milliseconds(30)) }
         event(.leftMouseDragged, 240, 78); event(.leftMouseUp, 240, 78)
         try? await Task.sleep(for: .milliseconds(200))
-        let at = spotify.position(at: .now); check("scrub to the middle, got \(Int(at)) of 485", abs(at - 242) < 12)
+        let at = player.position(at: .now); check("scrub to the middle, got \(Int(at)) of 485", abs(at - 242) < 12)
         await click(486, 16); check("keep awake on", KeepAwake.shared.on)
         await click(486, 16); check("keep awake off", !KeepAwake.shared.on)
         await click(80, 16); check("files tab", state.section == .files)

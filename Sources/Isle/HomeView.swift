@@ -5,18 +5,18 @@ struct HomeView: View {
     static let topPadding: CGFloat = 5
 
     let state: NotchState
-    private let spotify = Spotify.shared
+    private let player = Player.shared
 
     var body: some View {
         HStack(spacing: 18) {
             Group {
-                if !spotify.running {
-                    idle("Spotify Isn’t Open")
-                } else if spotify.access == .denied {
-                    AccessView(icon: "music.note", text: "Spotify is off", button: "Open Settings") { openPrivacySettings("Automation") }
-                } else if spotify.access == .unknown {
-                    AccessView(icon: "music.note", text: "Spotify", button: "Connect") { spotify.connect() }
-                } else if let track = spotify.track {
+                if player.running.isEmpty {
+                    idle("Not Playing")
+                } else if player.access == .denied {
+                    AccessView(icon: "music.note", text: "\(player.app.name) is off", button: "Open Settings") { openPrivacySettings("Automation") }
+                } else if player.access == .unknown {
+                    AccessView(icon: "music.note", text: player.app.name, button: "Connect") { player.connect() }
+                } else if let track = player.track {
                     PlayerView(track: track).padding(.leading, Self.artSize + 12)
                 } else {
                     idle("Not Playing")
@@ -44,8 +44,8 @@ struct HomeView: View {
 }
 
 private struct PlayerView: View {
-    let track: Spotify.Track
-    private let spotify = Spotify.shared
+    let track: Player.Track
+    private let player = Player.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -55,9 +55,9 @@ private struct PlayerView: View {
             Scrubber(duration: track.duration)
             Spacer(minLength: 0)
             HStack(spacing: 14) {
-                control("backward.fill", "Previous", 14) { spotify.previous() }
-                control(spotify.playing ? "pause.fill" : "play.fill", spotify.playing ? "Pause" : "Play", 19) { spotify.playPause() }
-                control("forward.fill", "Next", 14) { spotify.next() }
+                control("backward.fill", "Previous", 14) { player.previous() }
+                control(player.playing ? "pause.fill" : "play.fill", player.playing ? "Pause" : "Play", 19) { player.playPause() }
+                control("forward.fill", "Next", 14) { player.next() }
             }
             .frame(maxWidth: .infinity)
         }
@@ -80,13 +80,13 @@ private struct PlayerView: View {
 
 private struct Scrubber: View {
     let duration: Double
-    private let spotify = Spotify.shared
+    private let player = Player.shared
     @State private var dragging: Double?
     @State private var hover = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.5, paused: !spotify.playing)) { context in
-            let position = dragging ?? spotify.position(at: context.date)
+        TimelineView(.animation(minimumInterval: 0.5, paused: !player.playing)) { context in
+            let position = dragging ?? player.position(at: context.date)
             HStack(spacing: 8) {
                 time(position).frame(minWidth: 28, alignment: .leading)
                 GeometryReader { g in
@@ -102,7 +102,7 @@ private struct Scrubber: View {
                     .gesture(DragGesture(minimumDistance: 0)
                         .onChanged { dragging = min(max($0.location.x / g.size.width, 0), 1) * duration }
                         .onEnded { _ in
-                            if let dragging { spotify.seek(to: dragging) }
+                            if let dragging { player.seek(to: dragging) }
                             dragging = nil
                         })
                 }
@@ -113,7 +113,7 @@ private struct Scrubber: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Position")
             .accessibilityValue(clock(position))
-            .accessibilityAdjustableAction { spotify.seek(to: min(max(position + ($0 == .increment ? 10 : -10), 0), duration)) }
+            .accessibilityAdjustableAction { player.seek(to: min(max(position + ($0 == .increment ? 10 : -10), 0), duration)) }
         }
         .animation(.easeOut(duration: 0.15), value: active)
     }

@@ -78,7 +78,9 @@ struct SettingsView: View {
             .pickerStyle(.segmented)
             .onChange(of: appearance) { appearance.apply() }
             SwiftUI.Section("Permissions") {
-                row("Spotify", Spotify.shared.access == .granted, pane: "Automation")
+                ForEach(MusicApp.allCases, id: \.self) { app in
+                    row(app.name, Player.shared.permissions[app] == .granted, pane: "Automation")
+                }
                 row("Calendar", CalendarStore.shared.access == .granted, pane: "Calendars")
                 row("Clipboard", Clipboard.shared.access == .on, pane: "Pasteboard")
             }

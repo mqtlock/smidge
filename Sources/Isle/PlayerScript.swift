@@ -1,14 +1,26 @@
 import AppKit
 
-/// Spotify's AppleScript interface, sent as Apple Events to a process ID.
-/// Unlike `tell application`, that can never launch Spotify. Blocking: call off the main actor.
-nonisolated struct SpotifyScript: Sendable {
+nonisolated enum MusicApp: String, CaseIterable, Sendable {
+    case spotify = "com.spotify.client", appleMusic = "com.apple.Music"
+
+    var name: String { self == .spotify ? "Spotify" : "Apple Music" }
+    /// Posted by the app itself on every play, pause and track change.
+    var notification: Notification.Name {
+        .init(self == .spotify ? "com.spotify.client.PlaybackStateChanged" : "com.apple.Music.playerInfo")
+    }
+}
+
+/// The AppleScript interface of Spotify or Music, sent as Apple Events to a process ID.
+/// Unlike `tell application`, that can never launch the app. Blocking: call off the main actor.
+nonisolated struct PlayerScript: Sendable {
+    let app: MusicApp
     let pid: pid_t
 
     struct Snapshot: Sendable {
         var playing: Bool
         var position: Double
-        var track: Spotify.Track
+        var track: Player.Track
+        /// Spotify gives an address, Music the image itself (see `artworkData`).
         var artworkURL: String
     }
     struct Failure: Error { let status: OSStatus }
@@ -18,14 +30,21 @@ nonisolated struct SpotifyScript: Sendable {
         guard state != code("kPSS") else { return nil }
         let track = property("pTrk", of: .null())
         func text(_ key: String) throws -> String { try get(key, of: track).stringValue ?? "" }
-        return try Snapshot(playing: state == code("kPSP"),
+        let isSpotify = app == .spotify
+        return try Snapshot(playing: state != code("kPSp"),
                             position: get("pPos").doubleValue,
-                            track: .init(id: text("ID  "), title: text("pnam"), artist: text("pArt"),
-                                         duration: get("pDur", of: track).doubleValue / 1000),
-                            artworkURL: (try? text("aUrl")) ?? "")
+                            track: .init(id: text(isSpotify ? "ID  " : "pPIS"), title: text("pnam"), artist: text("pArt"),
+                                         duration: get("pDur", of: track).doubleValue / (isSpotify ? 1000 : 1)),
+                            artworkURL: isSpotify ? (try? text("aUrl")) ?? "" : "")
     }
 
-    func command(_ id: String) throws { try send("spfy", id) }
+    /// Music only: `raw data of artwork 1 of current track`.
+    func artworkData() -> Data? {
+        let artwork = specifier("cArt", form: "indx", .init(int32: 1), of: property("pTrk", of: .null()))
+        return try? get("pRaw", of: artwork).data
+    }
+
+    func command(_ id: String) throws { try send(app == .spotify ? "spfy" : "hook", id) }
 
     func seek(to seconds: Double) throws {
         try send("core", "setd", [("----", property("pPos", of: .null())), ("data", .init(double: seconds))])
@@ -52,10 +71,14 @@ nonisolated struct SpotifyScript: Sendable {
     }
 
     private func property(_ key: String, of object: NSAppleEventDescriptor) -> NSAppleEventDescriptor {
+        specifier("prop", form: "prop", .init(typeCode: code(key)), of: object)
+    }
+
+    private func specifier(_ want: String, form: String, _ data: NSAppleEventDescriptor, of object: NSAppleEventDescriptor) -> NSAppleEventDescriptor {
         let spec = NSAppleEventDescriptor.record()
-        spec.setDescriptor(.init(typeCode: code("prop")), forKeyword: code("want"))
-        spec.setDescriptor(.init(enumCode: code("prop")), forKeyword: code("form"))
-        spec.setDescriptor(.init(typeCode: code(key)), forKeyword: code("seld"))
+        spec.setDescriptor(.init(typeCode: code(want)), forKeyword: code("want"))
+        spec.setDescriptor(.init(enumCode: code(form)), forKeyword: code("form"))
+        spec.setDescriptor(data, forKeyword: code("seld"))
         spec.setDescriptor(object, forKeyword: code("from"))
         return spec.coerce(toDescriptorType: code("obj ")) ?? spec
     }

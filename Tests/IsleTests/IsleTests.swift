@@ -176,4 +176,20 @@ import Testing
     shot(5); shot(6)
     #expect(shelf.items.map(\.name) == ["hosts", "2.png", "4.png", "5.png", "6.png"])
 }
+
+@Test func followsTheAppThatIsPlaying() {
+    func snapshot(_ playing: Bool) -> PlayerScript.Snapshot { .init(playing: playing, position: 0, track: .init(), artworkURL: "") }
+    #expect(Player.choose(current: .spotify, from: [.spotify: snapshot(false), .appleMusic: snapshot(true)]) == .appleMusic)
+    #expect(Player.choose(current: .appleMusic, from: [.spotify: snapshot(false), .appleMusic: snapshot(false)]) == .appleMusic)
+    #expect(Player.choose(current: .spotify, from: [.appleMusic: snapshot(false)]) == .appleMusic)
+    #expect(Player.choose(current: .spotify, from: [:]) == nil)
+}
+
+@Test func readsBothPlaybackNotifications() {
+    let spotify = Player.track(from: ["Track ID": "spotify:track:1", "Name": "A", "Artist": "B", "Duration": 200_000], .spotify)
+    #expect(spotify == .init(id: "spotify:track:1", title: "A", artist: "B", duration: 200))
+    // Music sends its ID as a signed number, but AppleScript gives the same one as hex.
+    let music = Player.track(from: ["PersistentID": Int64(-2), "Name": "A", "Artist": "B", "Total Time": 185_500], .appleMusic)
+    #expect(music == .init(id: "FFFFFFFFFFFFFFFE", title: "A", artist: "B", duration: 185.5))
+}
 }

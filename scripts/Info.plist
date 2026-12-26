@@ -12,6 +12,6 @@
 <key>LSMinimumSystemVersion</key><string>27.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSAppleEventsUsageDescription</key><string>Shows what is playing in Spotify and controls playback.</string>
+<key>NSAppleEventsUsageDescription</key><string>Shows what is playing and controls playback.</string>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Shows your events in the notch. Isle never changes them.</string>
 </dict></plist>

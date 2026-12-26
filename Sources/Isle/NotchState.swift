@@ -70,8 +70,8 @@ enum DropZone { case shelf, airDrop }
     /// How far the collapsed shape reaches past each side of the notch.
     var wing: CGFloat {
         let timer = Countdown.shared.active, awake = KeepAwake.shared.on
-        if timer || awake && Spotify.shared.playing { return notch.height + (awake ? 26 : 20) }
-        return awake || Spotify.shared.playing ? notch.height + 4 : 0
+        if timer || awake && Player.shared.playing { return notch.height + (awake ? 26 : 20) }
+        return awake || Player.shared.playing ? notch.height + 4 : 0
     }
 
     /// Size of the black body, without the flares.
