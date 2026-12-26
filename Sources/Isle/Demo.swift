@@ -22,17 +22,16 @@ enum Demo {
         player.permissions = [player.app: denied ? .denied : unknown ? .unknown : .granted]
         if !player.running.isEmpty, !flags.contains("stopped") {
             player.playing = !flags.contains("paused")
-            player.track = .init(id: "1", title: long ? "The Rise and Fall of a Very Long Song Title That Never Seems to End (Remastered 2026)" : "Weightless",
-                                  artist: long ? "An Orchestra With a Remarkably Long Name, Featuring Several Guests" : "Marconi Union", duration: 485)
+            player.track = .init(id: "1", title: long ? "The Rise and Fall of a Very Long Song Title That Never Seems to End (Remastered 2026)" : Tour.songs[0].title,
+                                  artist: long ? "An Orchestra With a Remarkably Long Name, Featuring Several Guests" : Tour.songs[0].artist, duration: 485)
             player.setPosition(131)
-            player.artwork = NSImage(size: .init(width: 300, height: 300), flipped: false) { r in
-                NSColor.systemIndigo.setFill(); r.fill(); NSColor.systemOrange.setFill(); NSBezierPath(ovalIn: r.insetBy(dx: 70, dy: 70)).fill(); return true
-            }
+            player.artwork = Tour.cover(false)
         }
 
         clipboard.access = denied ? .blocked : unknown ? .off : .on
         if !empty {
             for i in 1...(flags.contains("few") ? 2 : 10) { clipboard.insert("\(i). " + String(repeating: "A long copied paragraph that runs well past the edge\nof the row and has line breaks. ", count: 40)) }
+            if flags.contains("tour") { clipboard.items = [] ; clipboard.insert("Gate B22, boarding 18:40") }
             clipboard.insert("https://developer.apple.com/documentation/appkit/nspanel")
             clipboard.insert("hello@example.com")
         }
@@ -66,6 +65,7 @@ enum Demo {
             if flags.contains("picker") { AirDrop.send([URL(filePath: "/etc/hosts")]) }
             if flags.contains("selftest") { Task { await selfTest(controller) } }
             if flags.contains("hovertest") { Task { await hoverTest(controller) } }
+            if let tour = flags.first(where: { $0.hasSuffix("tour") && $0 != "tour" }) { Task { await Tour.run(String(tour.dropLast(4)), controller) } }
             if flags.contains("frames") { Task { await measureFrames(controller.state) } }
             if flags.contains("interrupt") {
                 Task {

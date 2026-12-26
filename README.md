@@ -1,36 +1,64 @@
+<div align="center">
+
+<img src="docs/icon.png" width="112" alt="">
+
 # Isle
 
-Your MacBook's notch, turned into a small, quiet Dynamic Island. Native Swift and SwiftUI, no dependencies.
+**Your MacBook's notch, turned into a small, quiet Dynamic Island.**
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/home-light.png">
-  <img src="docs/home-dark.png" alt="Isle open on Home: album art, player controls and the next calendar event" width="620">
-</picture>
+![macOS 27](https://img.shields.io/badge/macOS-27-black?logo=apple) ![Swift 6](https://img.shields.io/badge/Swift-6-black?logo=swift) ![No dependencies](https://img.shields.io/badge/dependencies-none-black) [![MIT license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-Closed, Isle is the notch. Rest the pointer on it and it opens. Move away and it closes. It never takes focus from the app you are using (except while you type a timer length), and clicks around it go through as usual.
+[Install](#install) · [Features](#everything-it-does) · [Privacy](#privacy)
 
-## What it does
+<img src="docs/hero.png" width="820" alt="The notch opens on hover to show the player, then the clipboard, the calendar and a timer, and closes again with the timer running beside it">
 
-- **Spotify and Apple Music.** Artwork, scrubbing and playback controls for whichever you played last. A new song's title slides out for a moment. No API key or login, and Isle never launches either app.
-- **File shelf.** Drag files or browser images to the notch, then drag them out anywhere. Each stays 5 minutes unless you pin it. The files you drop are never moved, changed or deleted.
-- **Screenshots.** Your last three land on the shelf by themselves.
-- **File actions.** Zip a file, convert an image to JPG or make it smaller. The result is always a new file.
-- **AirDrop.** Drop a file on the zone, or send what is on the shelf.
-- **Clipboard.** Your last 10 copied texts, kept in memory only. Entries that password managers mark as concealed or transient are skipped.
-- **Calendar.** Today's events from Apple Calendar, read-only.
-- **Timer.** Click the time and type any length up to 3 hours. The countdown sits beside the notch.
-- **Keep awake.** One click stops the Mac from sleeping when idle.
-- **Color picker.** Pick any color on screen and its hex code is copied.
+</div>
 
-![Files, Clipboard, Calendar and Timer](docs/sections.png)
+Rest the pointer on the notch and it opens. Move away and it closes. Isle doesn't take focus from the app you are using, and clicks around it go through as usual.
 
-![Closed: music playing, a new song, and a running timer with keep awake on](docs/closed.png)
+## Drop files on it
 
-Isle follows the system's light or dark mode, and you can fix it to either in Settings. It respects Reduce Motion. Screens without a notch get a small floating pill instead.
+Drag anything to the notch and it waits there for 5 minutes, or for as long as you pin it. Drag it back out anywhere, or send it with AirDrop. Your originals are never moved, changed or deleted.
+
+<div align="center"><img src="docs/files.png" width="760" alt="An image is dragged to the notch, which opens and keeps it on the shelf with a countdown"></div>
+
+## See things without opening it
+
+A new song slides out for a moment. So does a color you just picked. A running timer and keep awake stay beside the notch.
+
+<div align="center"><img src="docs/glance.png" width="760" alt="The closed notch shows a new song, a picked color, a running timer and the keep awake cup"></div>
+
+## Set a timer by typing it
+
+Click the time, type the digits, press Return.
+
+<div align="center"><img src="docs/timer.png" width="760" alt="25:00 is typed into the timer, which then counts down beside the closed notch"></div>
+
+## Light or dark
+
+Isle follows your Mac, or stays the way you set it.
+
+<div align="center"><img src="docs/look.png" width="760" alt="The open panel switches between dark and light"></div>
+
+## Everything it does
+
+| | |
+| --- | --- |
+| **Spotify and Apple Music** | Artwork, seek bar and controls for whichever you played last. No login, and Isle never opens either app by itself. |
+| **File shelf** | Holds files and images from your browser. Zip a file, convert an image to JPG or make it smaller, always as a new file. |
+| **Screenshots** | Your last three land on the shelf by themselves. |
+| **AirDrop** | Drop a file on the AirDrop side, or send what is on the shelf. |
+| **Clipboard** | Your last 10 copied texts. Click one to copy it again. |
+| **Calendar** | Today's events from Apple Calendar, read-only. |
+| **Timer** | Any length up to 3 hours. |
+| **Keep awake** | One click stops the Mac from sleeping when idle. |
+| **Color picker** | Pick any color on screen and its hex code is copied. |
+
+It also works over fullscreen apps, respects Reduce Motion, and shows a small floating pill on screens without a notch.
 
 ## Install
 
-You need macOS 27 and Xcode 27. There is no prebuilt download, so build it yourself:
+You need macOS 27 and Xcode 27. There is no ready-made download yet, so you build it yourself with one command:
 
 ```sh
 git clone https://github.com/mqtlock/isle.git
@@ -38,24 +66,27 @@ cd isle
 ./build.sh install
 ```
 
-This builds Isle, puts it in `/Applications` and opens it. Settings, Launch at Login and Quit are in its menu bar icon.
+Isle is then in `/Applications` and running. Settings, Launch at Login and Quit are in its menu bar icon.
 
-The first build creates a self-signed certificate in its own keychain, in `~/Library/Application Support/Island Signing`. It keeps macOS from asking for permissions again after every build. Your login keychain is not touched.
+<details>
+<summary>What the first build sets up</summary>
 
-## Permissions
+It creates a self-signed certificate in its own keychain, in `~/Library/Application Support/Island Signing`. That keeps macOS from asking for permissions again after every build. Your login keychain is not touched.
 
-Isle asks for each one only when you first use that feature. Everything else keeps working if you say no.
-
-| Permission | Used for |
-| --- | --- |
-| Automation (Spotify, Music) | Reading the current song and controlling playback |
-| Calendars | Showing today's events |
-| Paste from Other Apps | Clipboard history |
-| Files and Folders | Previewing screenshots, if macOS asks |
+</details>
 
 ## Privacy
 
-No accounts, analytics or tracking. The only thing Isle fetches from the internet is Spotify album artwork, from the address Spotify gives it. Clipboard history is never written to disk.
+No accounts, analytics or tracking. The only thing Isle fetches from the internet is Spotify album artwork. Clipboard history stays in memory, is never written to disk, and skips entries that password managers mark as private.
+
+Isle asks for each permission only when you first use that feature, and the rest keeps working if you say no.
+
+| Permission | Used for |
+| --- | --- |
+| Automation (Spotify, Music) | Showing the current song and controlling playback |
+| Calendars | Showing today's events |
+| Paste from Other Apps | Clipboard history |
+| Files and Folders | Previewing screenshots, if macOS asks |
 
 ## Development
 
@@ -64,15 +95,15 @@ swift test          # unit tests
 ./build.sh debug    # debug build in build/Isle.app
 ```
 
-Debug builds can show any state with sample data, which is how the pictures above were made:
+Debug builds can show any state with sample data. The flags are in [`Demo.swift`](Sources/Isle/Demo.swift):
 
 ```sh
 ISLE_DEMO=home,light build/Isle.app/Contents/MacOS/Isle
-ISLE_DEMO=files,shelf build/Isle.app/Contents/MacOS/Isle
-ISLE_DEMO=selftest build/Isle.app/Contents/MacOS/Isle   # clicks through the panel and prints results
 ```
 
-All the flags are in [`Demo.swift`](Sources/Isle/Demo.swift). Good places to start reading are [`NotchController.swift`](Sources/Isle/NotchController.swift) for the window and hover logic, and [`RootView.swift`](Sources/Isle/RootView.swift) for the shape and its animation.
+The animations on this page show the real app with sample data, on a drawn desktop with a drawn pointer. [`record-tour.swift`](scripts/record-tour.swift) films them.
+
+Good places to start reading are [`NotchController.swift`](Sources/Isle/NotchController.swift) for the window and hover logic, and [`RootView.swift`](Sources/Isle/RootView.swift) for the shape and its animation.
 
 ## License
 

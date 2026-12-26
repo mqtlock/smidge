@@ -9,7 +9,7 @@ import SwiftUI
 
     private(set) var phase = Phase.idle
     static let longest = 180 * 60
-    private(set) var length = min(max(UserDefaults.standard.object(forKey: "timerSeconds") as? Int ?? 600, 1), longest) {
+    var length = min(max(UserDefaults.standard.object(forKey: "timerSeconds") as? Int ?? 600, 1), longest) {
         didSet {
             #if DEBUG
             if Demo.active { return } // shares the real app's settings
