@@ -47,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) { Shelf.shared.removeTemporaryFiles() }
 
-    /// Screens changed: one island per screen.
+    /// Screens changed: one notch per screen.
     @objc private func rebuild() {
         let now = NSScreen.screens.map { "\($0.frame)\($0.safeAreaInsets.top)" }
         guard now != trackedScreens else { return }

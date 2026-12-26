@@ -5,7 +5,7 @@ import AppKit
 ///   Smidge done Claude --hook   from a Claude Code hook, which sends the project folder as JSON
 /// The message only ever becomes text on screen, since any app on this Mac could send one.
 enum Agent {
-    private static let message = Notification.Name("local.island.done")
+    private static let message = Notification.Name("local.smidge.done")
 
     /// Runs instead of the app when it is started with these arguments.
     static func send(_ arguments: [String]) -> Bool {

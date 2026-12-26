@@ -42,7 +42,7 @@ final class NotchHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-/// One island on one screen: window, hover logic and click-through.
+/// One notch on one screen: window, hover logic and click-through.
 final class NotchController {
     let state: NotchState
     private let panel: NotchPanel

@@ -8,6 +8,8 @@
 
 ![macOS 27](https://img.shields.io/badge/macOS-27-black?logo=apple) ![Swift 6](https://img.shields.io/badge/Swift-6-black?logo=swift) ![No dependencies](https://img.shields.io/badge/dependencies-none-black) [![MIT license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
+**[smidge.cc](https://smidge.cc)**
+
 [Install](#install) · [Features](#everything-it-does) · [Privacy](#privacy)
 
 <img src="docs/hero.png" width="820" alt="The notch opens on hover to show the player, then the clipboard, the calendar and a timer, and closes again with the timer running beside it">

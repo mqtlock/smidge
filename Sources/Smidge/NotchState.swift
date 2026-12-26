@@ -25,7 +25,7 @@ enum Section: CaseIterable {
 
 enum DropZone { case shelf, airDrop }
 
-/// What one screen's island is showing. Everything visible is derived from this.
+/// What one screen's notch is showing. Everything visible is derived from this.
 @Observable final class NotchState {
     static let panelWidth: CGFloat = 480
     static let padding: CGFloat = 16
