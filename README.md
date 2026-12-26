@@ -38,6 +38,12 @@ Click the time, type the digits, press Return.
 
 <div align="center"><img src="docs/timer.png" width="760" alt="25:00 is typed into the timer, which then counts down beside the closed notch"></div>
 
+## Your music on the lock screen
+
+The song, its cover and the controls sit above your password, on glass that takes the colors of your wallpaper. You can turn it off in Settings.
+
+<div align="center"><img src="docs/lock.png" width="760" alt="The lock screen with a large album cover, the song, a seek bar and playback buttons above the password"></div>
+
 ## Light or dark
 
 Smidge follows your Mac, or stays the way you set it.
