@@ -22,7 +22,7 @@ import Observation
     /// Which cover `artwork` is, so it is only fetched when it changes.
     @ObservationIgnored private var artworkKey = ""
     @ObservationIgnored private var refreshing: Task<Void, Never>?
-    @ObservationIgnored private let queue = DispatchQueue(label: "isle.player", qos: .userInitiated)
+    @ObservationIgnored private let queue = DispatchQueue(label: "smidge.player", qos: .userInitiated)
 
     var access: Access { permissions[app] ?? .unknown }
     var showsTrack: Bool { running.contains(app) && access == .granted && track != nil }

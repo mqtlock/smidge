@@ -54,8 +54,8 @@ struct APNG {
     static func main() async throws {
         let args = CommandLine.arguments, height = CGFloat(args.count > 3 ? Double(args[3])! : 260)
         let app = Process(), pipe = Pipe()
-        app.executableURL = URL(filePath: "build/Isle.app/Contents/MacOS/Isle")
-        app.environment = ProcessInfo.processInfo.environment.merging(["ISLE_DEMO": "tour,few,dark,\(args[1])tour"]) { $1 }
+        app.executableURL = URL(filePath: "build/Smidge.app/Contents/MacOS/Smidge")
+        app.environment = ProcessInfo.processInfo.environment.merging(["SMIDGE_DEMO": "tour,few,dark,\(args[1])tour"]) { $1 }
         app.standardOutput = pipe
         try app.run()
         try await Task.sleep(for: .seconds(0.7))

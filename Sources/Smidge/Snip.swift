@@ -15,8 +15,8 @@ enum Snip {
             MainActor.assumeIsolated { Snip.begin() }
             return noErr
         }, 1, &type, nil, nil)
-        let status = RegisterEventHotKey(UInt32(kVK_ANSI_4), UInt32(optionKey | shiftKey), EventHotKeyID(signature: 0x49534C45, id: 1), GetApplicationEventTarget(), 0, &key)
-        if status != noErr { NSLog("Isle: Option-Shift-4 is taken by another app (%d)", status) }
+        let status = RegisterEventHotKey(UInt32(kVK_ANSI_4), UInt32(optionKey | shiftKey), EventHotKeyID(signature: 0x534D4447, id: 1), GetApplicationEventTarget(), 0, &key)
+        if status != noErr { NSLog("Smidge: Option-Shift-4 is taken by another app (%d)", status) }
     }
 
     static func begin() {

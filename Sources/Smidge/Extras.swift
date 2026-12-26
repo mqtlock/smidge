@@ -3,7 +3,7 @@ import IOKit.pwr_mgt
 import Observation
 import SwiftUI
 
-/// Stops the display and the Mac from sleeping when idle. macOS lifts it by itself if Isle quits.
+/// Stops the display and the Mac from sleeping when idle. macOS lifts it by itself if Smidge quits.
 @Observable final class KeepAwake {
     static let shared = KeepAwake()
     private(set) var on = false
@@ -15,7 +15,7 @@ import SwiftUI
             on = false
         } else {
             on = IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                             "Isle is keeping this Mac awake" as CFString, &assertion) == kIOReturnSuccess
+                                             "Smidge is keeping this Mac awake" as CFString, &assertion) == kIOReturnSuccess
         }
     }
 }

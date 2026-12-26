@@ -5,13 +5,13 @@ import SwiftUI
 extension AppDelegate: NSMenuDelegate {
     func makeStatusItem() -> NSStatusItem {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "Isle")
+        item.button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "Smidge")
         let menu = NSMenu()
         menu.delegate = self
         menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
         menu.addItem(withTitle: "Launch at Login", action: #selector(toggleLogin), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Isle", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Smidge", action: #selector(NSApplication.terminate), keyEquivalent: "q")
         item.menu = menu
         return item
     }
@@ -23,7 +23,7 @@ extension AppDelegate: NSMenuDelegate {
     @objc func showSettings() {
         if settingsWindow == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
-            window.title = "Isle"
+            window.title = "Smidge"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()

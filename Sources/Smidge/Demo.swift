@@ -3,10 +3,10 @@ import AppKit
 import QuartzCore
 import SwiftUI
 
-/// Fixtures for checking the design: ISLE_DEMO="files,long" ./build/Isle.app/Contents/MacOS/Isle
+/// Fixtures for checking the design: SMIDGE_DEMO="files,long" ./build/Smidge.app/Contents/MacOS/Smidge
 /// Debug builds only. Reads no real data and never touches the real clipboard.
 enum Demo {
-    static let flags = Set((ProcessInfo.processInfo.environment["ISLE_DEMO"] ?? "").split(separator: ",").map(String.init))
+    static let flags = Set((ProcessInfo.processInfo.environment["SMIDGE_DEMO"] ?? "").split(separator: ",").map(String.init))
     static let active = !flags.isEmpty
 
     static func start(_ controllers: [NotchController]) {
@@ -52,7 +52,7 @@ enum Demo {
         if flags.contains("kept"), let first = Shelf.shared.items.first { Shelf.shared.toggleKept(first) }
         if flags.contains("awake") { KeepAwake.shared.toggle() }
         if flags.contains("peek") { Peek.shared.show(.song(title: player.track?.title ?? "", artist: player.track?.artist ?? ""), for: 60) }
-        if flags.contains("done") { Agent.show("Claude", "isle-website") }
+        if flags.contains("done") { Agent.show("Claude", "smidge-website") }
         if flags.contains("snip"), let image = Tour.cover(false).cgImage(forProposedRect: nil, context: nil, hints: nil) { Snip.choose(from: [(NSScreen.screens[0], image)]) }
         if flags.contains("listen") { Agent.listen() }
         if flags.contains("color") { Peek.shared.show(.color(hex: "#FF9F0A", .orange), for: 60) }

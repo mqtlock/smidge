@@ -6,8 +6,8 @@ import QuickLookThumbnailing
     static let shared = Shelf()
     nonisolated static let screenshotLimit = 3
     nonisolated static let lifetime: TimeInterval = 5 * 60
-    /// Holds only copies Isle made itself, such as images dragged from a browser.
-    static let temporaryFolder = FileManager.default.temporaryDirectory.appending(path: "IsleShelf", directoryHint: .isDirectory)
+    /// Holds only copies Smidge made itself, such as images dragged from a browser.
+    static let temporaryFolder = FileManager.default.temporaryDirectory.appending(path: "SmidgeShelf", directoryHint: .isDirectory)
 
     struct Item: Identifiable, Equatable {
         let id = UUID()
@@ -86,7 +86,7 @@ import QuickLookThumbnailing
         return folder
     }
 
-    /// Deletes a file only when it is Isle's own copy; originals are never touched.
+    /// Deletes a file only when it is Smidge's own copy; originals are never touched.
     private func discard(_ item: Item) {
         guard item.url.path.hasPrefix(Self.temporaryFolder.path + "/") else { return }
         try? FileManager.default.removeItem(at: item.url)
@@ -112,7 +112,7 @@ import QuickLookThumbnailing
 }
 
 enum AirDrop {
-    /// The AirDrop picker is a normal window, so this is the one action that brings Isle forward.
+    /// The AirDrop picker is a normal window, so this is the one action that brings Smidge forward.
     static func send(_ urls: [URL]) {
         let urls = urls.filter { FileManager.default.fileExists(atPath: $0.path) }
         guard !urls.isEmpty, let service = NSSharingService(named: .sendViaAirDrop) else { return }

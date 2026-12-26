@@ -1,9 +1,9 @@
 import AppKit
 import Testing
-@testable import Isle
+@testable import Smidge
 
 // Serialized: the shelf tests share one temporary folder.
-@Suite(.serialized) struct IsleTests {
+@Suite(.serialized) struct SmidgeTests {
 
 @Test func clipboardKeepsTenNewestWithoutDuplicates() {
     let c = Clipboard(pasteboard: .withUniqueName())
@@ -196,9 +196,13 @@ import Testing
 
 @Test func claudeHookIsAddedAndRemovedWithoutTouchingTheRest() throws {
     let mine = #"{"model":"opus","hooks":{"Stop":[{"hooks":[{"type":"command","command":"say hi"}]}],"PreToolUse":[]}}"#
-    let command = #""/Applications/Isle.app/Contents/MacOS/Isle" done Claude --hook"#
+    let command = #""/Applications/Smidge.app/Contents/MacOS/Smidge" done Claude --hook"#
     let on = try Agent.edit(Data(mine.utf8), command: command), twice = try Agent.edit(on, command: command)
     #expect(Agent.isConnected(on) && on == twice && !Agent.isConnected(Data(mine.utf8)))
+    // An entry from another place, or from before the rename, is replaced and not doubled.
+    let old = try Agent.edit(Data(mine.utf8), command: #""/Applications/Isle.app/Contents/MacOS/Isle" done Claude --hook"#)
+    #expect(Agent.isConnected(old) && !Agent.sameCommands(old, on))
+    #expect(try Agent.sameCommands(Agent.edit(old, command: command), on))
     let off = try Agent.edit(on, command: nil)
     #expect(try JSONSerialization.jsonObject(with: off) as? NSDictionary == JSONSerialization.jsonObject(with: Data(mine.utf8)) as? NSDictionary)
     #expect(try Agent.edit(Agent.edit(Data("{}".utf8), command: command), command: nil) == Agent.edit(Data("{}".utf8), command: nil))

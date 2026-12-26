@@ -3,7 +3,7 @@ import SwiftUI
 import QuartzCore
 import Synchronization
 
-/// When and at what height the notch was drawn, for ISLE_DEMO=frames.
+/// When and at what height the notch was drawn, for SMIDGE_DEMO=frames.
 nonisolated enum FrameLog {
     static let samples = Mutex<[(time: Double, height: Double)]>([])
     static func add(_ rect: CGRect) { samples.withLock { $0.append((CACurrentMediaTime(), rect.height)) } }

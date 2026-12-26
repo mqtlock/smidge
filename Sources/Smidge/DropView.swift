@@ -44,7 +44,7 @@ final class DropView: NSView {
         }
     }
 
-    /// Files are used in place. Browser images arrive as promises or raw data and become Isle's own copies.
+    /// Files are used in place. Browser images arrive as promises or raw data and become Smidge's own copies.
     static func receive(_ pasteboard: NSPasteboard, then use: @escaping ([URL]) -> Void) -> Bool {
         if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
             use(urls)

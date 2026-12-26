@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Clipboard.shared.resume()
         Screenshots.shared.start()
         Agent.listen()
+        Agent.repair()
         Snip.registerHotKey()
     }
 

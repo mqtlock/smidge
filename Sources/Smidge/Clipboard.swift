@@ -52,7 +52,7 @@ import Observation
         access = readable ? .on : .blocked
     }
 
-    /// In "ask" mode every read would show an alert, so Isle waits for a lasting yes instead.
+    /// In "ask" mode every read would show an alert, so Smidge waits for a lasting yes instead.
     private var readable: Bool { [.default, .alwaysAllow].contains(pasteboard.accessBehavior) }
 
     func insert(_ text: String) {

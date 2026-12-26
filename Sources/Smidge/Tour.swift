@@ -26,7 +26,7 @@ enum Tour {
     }
 
     static func files() -> [URL] {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "Isle Tour")
+        let folder = FileManager.default.temporaryDirectory.appending(path: "Smidge Tour")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return [("Night.png", true), ("Sunset.png", false)].map { name, night in
             let url = folder.appending(path: name)

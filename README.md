@@ -2,7 +2,7 @@
 
 <img src="docs/icon.png" width="112" alt="">
 
-# Isle
+# Smidge
 
 **Your MacBook's notch, turned into a small, quiet Dynamic Island.**
 
@@ -16,7 +16,7 @@
 
 <br>
 
-Rest the pointer on the notch and it opens. Move away and it closes. Isle doesn't take focus from the app you are using, and clicks around it go through as usual.
+Rest the pointer on the notch and it opens. Move away and it closes. Smidge doesn't take focus from the app you are using, and clicks around it go through as usual.
 
 ## Drop files on it
 
@@ -38,7 +38,7 @@ Click the time, type the digits, press Return.
 
 ## Light or dark
 
-Isle follows your Mac, or stays the way you set it.
+Smidge follows your Mac, or stays the way you set it.
 
 <div align="center"><img src="docs/look.png" width="760" alt="The open panel switches between dark and light"></div>
 
@@ -46,7 +46,7 @@ Isle follows your Mac, or stays the way you set it.
 
 | Feature | What you get |
 | --- | --- |
-| **Spotify and Apple Music** | Artwork, seek bar and controls for whichever you played last. No login, and Isle never opens either app by itself. |
+| **Spotify and Apple Music** | Artwork, seek bar and controls for whichever you played last. No login, and Smidge never opens either app by itself. |
 | **File shelf** | Holds files and images from your browser. Zip a file, convert an image to JPG or make it smaller, always as a new file. |
 | **Screenshots** | Option-Shift-4 freezes the screen so you can drag out an area. It is copied, saved in Pictures/Screenshots and put on the shelf. Your last three screenshots land there by themselves, however you take them. |
 | **Claude Code is done** | A notice drops from the notch when it finishes. Turn it on in Settings. |
@@ -61,7 +61,7 @@ Isle follows your Mac, or stays the way you set it.
 Anything else can send a notice too, such as a long build:
 
 ```sh
-make; /Applications/Isle.app/Contents/MacOS/Isle done "Build" "my project"
+make; /Applications/Smidge.app/Contents/MacOS/Smidge done "Build" "my project"
 ```
 
 It also works over fullscreen apps, respects Reduce Motion, and shows a small floating pill on screens without a notch.
@@ -71,12 +71,12 @@ It also works over fullscreen apps, respects Reduce Motion, and shows a small fl
 You need macOS 27 and Xcode 27. There is no ready-made download yet, so you build it yourself with one command:
 
 ```sh
-git clone https://github.com/mqtlock/isle.git
-cd isle
+git clone https://github.com/mqtlock/smidge.git
+cd smidge
 ./build.sh install
 ```
 
-Isle is then in `/Applications` and running. Settings, Launch at Login and Quit are in its menu bar icon.
+Smidge is then in `/Applications` and running. Settings, Launch at Login and Quit are in its menu bar icon.
 
 <details>
 <summary>What the first build sets up</summary>
@@ -87,11 +87,11 @@ It creates a self-signed certificate in its own keychain, in `~/Library/Applicat
 
 ## Privacy
 
-No accounts, analytics or tracking. The only thing Isle fetches from the internet is Spotify album artwork. Clipboard history stays in memory, is never written to disk, and skips entries that password managers mark as private. The Claude Code switch adds one hook to `~/.claude/settings.json`, keeps a copy of the file as it was, and takes the hook out again when you turn it off.
+No accounts, analytics or tracking. The only thing Smidge fetches from the internet is Spotify album artwork. Clipboard history stays in memory, is never written to disk, and skips entries that password managers mark as private. The Claude Code switch adds one hook to `~/.claude/settings.json`, keeps a copy of the file as it was, and takes the hook out again when you turn it off.
 
 It is light: about 40 MB of memory, and under 1% of one processor core while closed (14-inch MacBook Pro, M5).
 
-Isle asks for each permission only when you first use that feature, and the rest keeps working if you say no.
+Smidge asks for each permission only when you first use that feature, and the rest keeps working if you say no.
 
 | Permission | Used for |
 | --- | --- |
@@ -105,19 +105,19 @@ Isle asks for each permission only when you first use that feature, and the rest
 
 ```sh
 swift test          # unit tests
-./build.sh debug    # debug build in build/Isle.app
+./build.sh debug    # debug build in build/Smidge.app
 ```
 
-Debug builds can show any state with sample data. The flags are in [`Demo.swift`](Sources/Isle/Demo.swift):
+Debug builds can show any state with sample data. The flags are in [`Demo.swift`](Sources/Smidge/Demo.swift):
 
 ```sh
-ISLE_DEMO=home,light build/Isle.app/Contents/MacOS/Isle
+SMIDGE_DEMO=home,light build/Smidge.app/Contents/MacOS/Smidge
 ```
 
 The animations on this page show the real app with sample data, on a drawn desktop with a drawn pointer. [`record-tour.swift`](scripts/record-tour.swift) films them.
 
-Good places to start reading are [`NotchController.swift`](Sources/Isle/NotchController.swift) for the window and hover logic, and [`RootView.swift`](Sources/Isle/RootView.swift) for the shape and its animation.
+Good places to start reading are [`NotchController.swift`](Sources/Smidge/NotchController.swift) for the window and hover logic, and [`RootView.swift`](Sources/Smidge/RootView.swift) for the shape and its animation.
 
 ## License
 
-[MIT](LICENSE). Isle is not affiliated with Apple or Spotify.
+[MIT](LICENSE). Smidge is not affiliated with Apple or Spotify.

@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "Isle",
+    name: "Smidge",
     platforms: [.macOS("27.0")],
     targets: [
-        .executableTarget(name: "Isle", swiftSettings: [.defaultIsolation(MainActor.self)]),
-        .testTarget(name: "IsleTests", dependencies: ["Isle"], swiftSettings: [.defaultIsolation(MainActor.self)]),
+        .executableTarget(name: "Smidge", swiftSettings: [.defaultIsolation(MainActor.self)]),
+        .testTarget(name: "SmidgeTests", dependencies: ["Smidge"], swiftSettings: [.defaultIsolation(MainActor.self)]),
     ]
 )

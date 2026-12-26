@@ -1,8 +1,8 @@
 import AppKit
 
-/// Tells the running Isle that an assistant, or anything else, has finished:
-///   Isle done Claude          from a script
-///   Isle done Claude --hook   from a Claude Code hook, which sends the project folder as JSON
+/// Tells the running Smidge that an assistant, or anything else, has finished:
+///   Smidge done Claude          from a script
+///   Smidge done Claude --hook   from a Claude Code hook, which sends the project folder as JSON
 /// The message only ever becomes text on screen, since any app on this Mac could send one.
 enum Agent {
     private static let message = Notification.Name("local.island.done")
@@ -41,15 +41,26 @@ enum Agent {
     static var claudeInstalled: Bool { FileManager.default.fileExists(atPath: settings.deletingLastPathComponent().path) }
     static var connected: Bool { (try? Data(contentsOf: settings)).map(isConnected) ?? false }
 
-    /// Changes only Isle's own entry, and keeps a copy of the file as it was.
+    /// The hook holds the path of the app, which changes when the app is moved or renamed.
+    static func repair() {
+        guard connected, let data = try? Data(contentsOf: settings), let new = try? edit(data, command: command), !sameCommands(data, new) else { return }
+        try? setConnected(true)
+    }
+
+    static func sameCommands(_ a: Data, _ b: Data) -> Bool {
+        let roots = [a, b].map { try? JSONSerialization.jsonObject(with: $0) as? NSDictionary }
+        return roots[0] == roots[1]
+    }
+
+    /// Changes only Smidge's own entry, and keeps a copy of the file as it was.
     static func setConnected(_ on: Bool) throws {
         let old = FileManager.default.fileExists(atPath: settings.path) ? try Data(contentsOf: settings) : nil
         let new = try edit(old ?? Data("{}".utf8), command: on ? command : nil)
-        if let old { try old.write(to: settings.appendingPathExtension("before-isle"), options: .atomic) }
+        if let old { try old.write(to: settings.appendingPathExtension("before-smidge"), options: .atomic) }
         try new.write(to: settings, options: .atomic)
     }
 
-    private static func isOurs(_ hook: [String: Any]) -> Bool { (hook["command"] as? String)?.contains("/Isle\" done Claude --hook") ?? false }
+    private static func isOurs(_ hook: [String: Any]) -> Bool { (hook["command"] as? String)?.contains("\" done Claude --hook") ?? false }
 
     static func isConnected(_ data: Data) -> Bool {
         let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]

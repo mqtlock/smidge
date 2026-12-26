@@ -3,8 +3,8 @@
 <plist version="1.0"><dict>
 <!-- Kept from the first name: macOS ties the granted permissions to it. -->
 <key>CFBundleIdentifier</key><string>local.island</string>
-<key>CFBundleName</key><string>Isle</string>
-<key>CFBundleExecutable</key><string>Isle</string>
+<key>CFBundleName</key><string>Smidge</string>
+<key>CFBundleExecutable</key><string>Smidge</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.0</string>
@@ -13,5 +13,5 @@
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSAppleEventsUsageDescription</key><string>Shows what is playing and controls playback.</string>
-<key>NSCalendarsFullAccessUsageDescription</key><string>Shows your events in the notch. Isle never changes them.</string>
+<key>NSCalendarsFullAccessUsageDescription</key><string>Shows your events in the notch. Smidge never changes them.</string>
 </dict></plist>
