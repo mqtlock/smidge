@@ -40,9 +40,9 @@ Click the time, type the digits, press Return.
 
 ## Your music on the lock screen
 
-The song, its cover and the controls sit above your password, on glass that takes the colors of your wallpaper. You can turn it off in Settings.
+The song, its cover and the controls sit above your password, on glass that takes the colors of your wallpaper. Turn on lyrics in Settings and the words move along beside the cover.
 
-<div align="center"><img src="docs/lock.png" width="760" alt="The lock screen with a large album cover, the song, a seek bar and playback buttons above the password"></div>
+<div align="center"><img src="docs/lock.png" width="760" alt="The lock screen with a large album cover, playback buttons and moving lyrics above the password"></div>
 
 ## Light or dark
 
@@ -58,12 +58,15 @@ Smidge follows your Mac, or stays the way you set it.
 | **Lock screen player** | The song, its cover and the controls above your password, on glass that takes the colors of your wallpaper. Turn it off in Settings. |
 | **File shelf** | Holds files and images from your browser. Zip a file, convert an image to JPG or make it smaller, always as a new file. |
 | **Screenshots** | Option-Shift-4 freezes the screen so you can drag out an area. It is copied, saved in Pictures/Screenshots and put on the shelf. Your last three screenshots land there by themselves, however you take them. |
-| **Claude Code is done** | A notice drops from the notch when it finishes. Turn it on in Settings. |
+| **Lyrics** | The line being sung, on the lock screen player. Off until you turn it on in Settings. |
+| **Swipe to skip** | Two fingers left on the notch for the next song, right for the previous one. |
+| **Claude Code notices** | One drops from the notch when Claude is done, and when it waits for your answer. Turn them on in Settings. |
 | **CPU, RAM and storage** | On Home, measured only while the panel is open. |
 | **AirDrop** | Drop a file on the AirDrop side, or send what is on the shelf. |
 | **Clipboard** | Your last 10 copied texts. Click one to copy it again. |
 | **Calendar** | Today's events from Apple Calendar, read-only. |
 | **Timer** | Any length up to 3 hours. |
+| **Camera** | A quick look at yourself before a call. It runs only while that tab is open, and nothing is recorded. |
 | **Keep awake** | One click stops the Mac from sleeping when idle. |
 | **Color picker** | Pick any color on screen and its hex code is copied. |
 
@@ -96,7 +99,7 @@ It creates a self-signed certificate in its own keychain, in `~/Library/Applicat
 
 ## Privacy
 
-No accounts, analytics or tracking. The only thing Smidge fetches from the internet is Spotify album artwork. Clipboard history stays in memory, is never written to disk, and skips entries that password managers mark as private. The Claude Code switch adds one hook to `~/.claude/settings.json`, keeps a copy of the file as it was, and takes the hook out again when you turn it off.
+No accounts, analytics or tracking. Smidge fetches Spotify album artwork from the internet. If you turn on lyrics, it also sends the song and artist to [lrclib.net](https://lrclib.net) while your Mac is locked. Nothing else goes online. Clipboard history stays in memory, is never written to disk, and skips entries that password managers mark as private. The Claude Code switch adds two hooks to `~/.claude/settings.json`, keeps a copy of the file as it was, and takes them out again when you turn it off.
 
 It is light: about 40 MB of memory, and under 1% of one processor core while closed (14-inch MacBook Pro, M5).
 
@@ -108,6 +111,7 @@ Smidge asks for each permission only when you first use that feature, and the re
 | Calendars | Showing today's events |
 | Paste from Other Apps | Clipboard history |
 | Screen Recording | Taking a screenshot with Option-Shift-4 |
+| Camera | Showing you yourself in the Camera tab |
 | Files and Folders | Previewing screenshots, if macOS asks |
 
 ## Development

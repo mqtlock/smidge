@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var settingsWindow: NSWindow?
     private var dragBaseline = 0
     private var fileDrag = false
+    private var swipe = Swipe()
     private var trackedScreens: [String] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -35,6 +36,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Global sees events meant for other apps, local sees our own. Neither needs a permission for the mouse.
         _ = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] in self?.pointer($0.type) }
         _ = NSEvent.addLocalMonitorForEvents(matching: events) { [weak self] in self?.pointer($0.type); return $0 }
+        _ = NSEvent.addGlobalMonitorForEvents(matching: .scrollWheel) { [weak self] in self?.scrolled($0) }
+        _ = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] in self?.scrolled($0); return $0 }
+    }
+
+    private func scrolled(_ event: NSEvent) {
+        if Player.shared.showsTrack, controllers.contains(where: { $0.takesSwipe(at: NSEvent.mouseLocation) }) { swipe.handle(event) }
     }
 
     private func resumeWatching() {

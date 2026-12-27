@@ -14,4 +14,5 @@
 <key>NSHighResolutionCapable</key><true/>
 <key>NSAppleEventsUsageDescription</key><string>Shows what is playing and controls playback.</string>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Shows your events in the notch. Smidge never changes them.</string>
+<key>NSCameraUsageDescription</key><string>Shows you yourself in the notch. Nothing is recorded or sent.</string>
 </dict></plist>

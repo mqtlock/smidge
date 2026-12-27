@@ -5,7 +5,7 @@ import Observation
 @Observable final class Player {
     static let shared = Player()
 
-    nonisolated struct Track: Equatable, Sendable {
+    nonisolated struct Track: Hashable, Sendable {
         var id = "", title = "", artist = ""
         var duration = 0.0
     }

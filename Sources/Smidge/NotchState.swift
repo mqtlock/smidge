@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Section: CaseIterable {
-    case home, files, clipboard, calendar, timer
+    case home, files, clipboard, calendar, timer, camera
 
     var icon: String {
         switch self {
@@ -10,6 +10,7 @@ enum Section: CaseIterable {
         case .clipboard: "list.clipboard.fill"
         case .calendar: "calendar"
         case .timer: "timer"
+        case .camera: "video.fill"
         }
     }
     var name: String {
@@ -19,6 +20,7 @@ enum Section: CaseIterable {
         case .clipboard: "Clipboard"
         case .calendar: "Calendar"
         case .timer: "Timer"
+        case .camera: "Camera"
         }
     }
 }
@@ -60,12 +62,16 @@ enum DropZone { case shelf, airDrop }
         }
     }
 
-    /// Every section is the same height, except that Home adds a row and the clipboard grows with what it holds.
+    /// Every section is the same height, except that Home adds a row, the clipboard grows with what it holds and the camera needs room for a face.
     var contentHeight: CGFloat {
         if section == .home { return 94 + StatsRow.height }
+        if section == .camera, Camera.shared.access == .authorized { return CameraView.height + Self.padding }
         guard section == .clipboard, Clipboard.shared.access == .on else { return 94 }
         return max(94, CGFloat(Clipboard.shared.items.count) * ClipboardView.rowHeight + 16)
     }
+    static let tabWidth: CGFloat = 26
+    /// How many tabs fit left of the camera housing. Anything behind it cannot be seen; the rest go to its right.
+    static func tabsLeft(ofNotch width: CGFloat) -> Int { Int(((panelWidth - width) / 2 - (padding - 5)) / tabWidth) }
     var headerHeight: CGFloat { max(notch.height, 32) }
     /// How far the collapsed shape reaches past each side of the notch.
     var wing: CGFloat {

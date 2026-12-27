@@ -11,7 +11,6 @@ final class LockPlayer {
     private var locked = false
 
     func start() {
-        guard LockSpace.shared != nil else { return }
         let center = DistributedNotificationCenter.default()
         for name in ["com.apple.screenIsLocked", "com.apple.screenIsUnlocked"] {
             center.addObserver(self, selector: #selector(changed), name: .init(name), object: nil, suspensionBehavior: .deliverImmediately)
@@ -21,7 +20,9 @@ final class LockPlayer {
 
     @objc private func changed(_ note: Notification) {
         locked = note.name.rawValue == "com.apple.screenIsLocked"
-        if locked, Self.enabled {
+        // Nobody is looking at an open panel any more, and its camera has to go off.
+        if locked { Main.delegate.controllers.forEach { $0.collapse() } }
+        if locked, Self.enabled, LockSpace.shared != nil {
             Player.shared.refresh()
             show()
         } else {
@@ -56,35 +57,99 @@ final class LockPlayer {
 
     /// shortcut: macOS does not say where the password field is; 250 pt clears it at the default size. Change it here if Apple moves it.
     static func frame(in screen: CGRect) -> CGRect {
-        let size = CGSize(width: 300, height: 408)
+        let size = CGSize(width: 620, height: 440) // the card at its widest, with lyrics beside the cover
         return CGRect(x: screen.midX - size.width / 2, y: screen.minY + 250, width: size.width, height: size.height)
     }
 }
 
 private struct LockPlayerView: View {
     private let player = Player.shared
+    private let lyrics = Lyrics.shared
 
     var body: some View {
-        if player.showsTrack, let track = player.track {
+        Group {
+            if player.showsTrack, let track = player.track { card(track) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+
+    private func card(_ track: Player.Track) -> some View {
+        HStack(spacing: 28) {
             VStack(spacing: 14) {
-                Group {
-                    if let artwork = player.artwork {
-                        Image(nsImage: artwork).resizable().scaledToFill()
-                    } else {
-                        Image(systemName: "music.note").font(.system(size: 72)).foregroundStyle(Color.secondaryText)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.fill)
+                cover
+                PlayerView(track: track).frame(height: 94).blendMode(.plusLighter) // greys take the wallpaper's tint too
+                if !lyrics.note.isEmpty {
+                    Text(lyrics.note).font(.system(size: 12)).foregroundStyle(Color.secondaryText).blendMode(.plusLighter)
+                }
+            }
+            .frame(width: 268)
+            if !lyrics.lines.isEmpty {
+                TimelineView(.animation(minimumInterval: 0.1, paused: !player.playing)) { context in
+                    LyricsView(lines: lyrics.lines, current: Lyrics.index(lyrics.lines, at: player.position(at: context.date) + 0.25))
+                }
+                .id(track) // a new song starts at its own top
+                .frame(width: 292, height: 376)
+                .transition(.opacity)
+            }
+        }
+        .padding(16)
+        .background(WallpaperGlass())
+        .foregroundStyle(Color.primaryText)
+        .animation(.spring(duration: 0.5, bounce: 0.1), value: lyrics.lines.isEmpty)
+        .task(id: track) { await lyrics.load(track) }
+    }
+
+    private var cover: some View {
+        Group {
+            if let artwork = player.artwork {
+                Image(nsImage: artwork).resizable().scaledToFill()
+            } else {
+                Image(systemName: "music.note").font(.system(size: 72)).foregroundStyle(Color.secondaryText)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.fill)
+            }
+        }
+        .frame(width: 268, height: 268)
+        .clipShape(.rect(cornerRadius: 14, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
+/// The words glide up as the song goes on, with the line being sung a little above the middle.
+private struct LyricsView: View {
+    let lines: [Lyrics.Line]
+    let current: Int?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ScrollViewReader { reader in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(lines.indices, id: \.self) { i in
+                        Group {
+                            if lines[i].text.isEmpty { Image(systemName: "music.note") } else { Text(verbatim: lines[i].text) }
+                        }
+                        .font(.system(size: 23, weight: .bold))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .scaleEffect(i == current ? 1 : 0.92, anchor: .leading)
+                        .opacity(i == current ? 1 : 0.38)
+                        .id(i)
                     }
                 }
-                .frame(width: 268, height: 268)
-                .clipShape(.rect(cornerRadius: 14, style: .continuous))
-                .accessibilityHidden(true)
-                PlayerView(track: track).blendMode(.plusLighter) // greys take the wallpaper's tint too
+                .padding(.vertical, 170) // so the first and last line can reach the same spot
+                .animation(motion, value: current)
             }
-            .padding(16)
-            .background(WallpaperGlass())
-            .foregroundStyle(Color.primaryText)
+            .scrollIndicators(.hidden)
+            .scrollDisabled(true)
+            .onAppear { reader.scrollTo(current ?? 0, anchor: Self.spot) }
+            .onChange(of: current) { withAnimation(motion) { reader.scrollTo(current ?? 0, anchor: Self.spot) } }
         }
+        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.2), .init(color: .black, location: 0.72), .init(color: .clear, location: 1)],
+                             startPoint: .top, endPoint: .bottom))
     }
+
+    private static let spot = UnitPoint(x: 0, y: 0.4)
+    private var motion: Animation? { reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.08) }
 }
 
 /// Blurs whatever is behind the window, so the card takes the wallpaper's colours.

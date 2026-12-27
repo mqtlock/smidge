@@ -211,12 +211,10 @@ struct PanelView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                ForEach(Section.allCases, id: \.self) { section in
-                    IconButton(icon: section.icon, label: section.name, selected: state.section == section) {
-                        state.section = section
-                        if section == .home { Player.shared.refresh() }
-                    }
-                }
+                let left = state.hasNotch ? NotchState.tabsLeft(ofNotch: state.notch.width) : Section.allCases.count
+                tabs(Section.allCases.prefix(left))
+                    .frame(width: state.hasNotch ? (NotchState.panelWidth + state.notch.width) / 2 - (NotchState.padding - 5) + 4 : nil, alignment: .leading)
+                tabs(Section.allCases.dropFirst(left))
                 Spacer()
                 HeaderAccessory(section: state.section)
             }
@@ -231,6 +229,7 @@ struct PanelView: View {
                 case .clipboard: ClipboardView()
                 case .calendar: CalendarView()
                 case .timer: TimerView(state: state)
+                case .camera: CameraView(state: state)
                 }
             }
             .frame(height: state.contentHeight, alignment: .top)
@@ -238,6 +237,17 @@ struct PanelView: View {
         }
         .foregroundStyle(Color.primaryText)
         .animation(.easeOut(duration: 0.16), value: state.section)
+    }
+
+    private func tabs(_ sections: ArraySlice<Section>) -> some View {
+        HStack(spacing: 0) {
+            ForEach(sections, id: \.self) { section in
+                IconButton(icon: section.icon, label: section.name, selected: state.section == section) {
+                    state.section = section
+                    if section == .home { Player.shared.refresh() }
+                }
+            }
+        }
     }
 }
 
@@ -254,7 +264,7 @@ struct IconButton: View {
             Image(systemName: icon)
                 .font(.system(size: size, weight: .medium))
                 .foregroundStyle(selected || hover ? Color.primaryText : .tertiaryText)
-                .frame(width: 26, height: 28)
+                .frame(width: NotchState.tabWidth, height: 28)
                 .contentShape(.rect)
         }
         .buttonStyle(PressStyle())

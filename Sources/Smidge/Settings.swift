@@ -63,6 +63,7 @@ enum Appearance: String, CaseIterable {
 struct SettingsView: View {
     @AppStorage(Appearance.key) private var appearance = Appearance.system
     @AppStorage(LockPlayer.key) private var lockPlayer = true
+    @AppStorage(Lyrics.key) private var lyrics = false
     @State private var login = LoginItem.enabled
     @State private var claude = Agent.connected
 
@@ -75,6 +76,11 @@ struct SettingsView: View {
                     login = LoginItem.enabled
                 }
             Toggle("Show music on the lock screen", isOn: $lockPlayer)
+            Toggle(isOn: $lyrics) {
+                Text("Show lyrics there too")
+                Text("Sends the song and artist to lrclib.net while your Mac is locked.")
+            }
+            .disabled(!lockPlayer)
             Picker("Appearance", selection: $appearance) {
                 ForEach(Appearance.allCases, id: \.self) { Text($0.rawValue) }
             }
@@ -82,8 +88,8 @@ struct SettingsView: View {
             .onChange(of: appearance) { appearance.apply() }
             if Agent.claudeInstalled {
                 Toggle(isOn: $claude) {
-                    Text("Tell me when Claude Code is done")
-                    Text("Adds a hook to Claude Code's settings.")
+                    Text("Tell me when Claude Code is done or needs me")
+                    Text("Adds two hooks to Claude Code's settings.")
                 }
                 .onChange(of: claude) { _, on in
                     guard on != Agent.connected else { return }
@@ -97,6 +103,7 @@ struct SettingsView: View {
                 }
                 row("Calendar", CalendarStore.shared.access == .granted, pane: "Calendars")
                 row("Screenshots", CGPreflightScreenCaptureAccess(), pane: "ScreenCapture")
+                row("Camera", Camera.shared.access == .authorized, pane: "Camera")
                 row("Clipboard", Clipboard.shared.access == .on, pane: "Pasteboard")
             }
         }

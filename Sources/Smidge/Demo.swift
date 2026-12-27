@@ -36,6 +36,7 @@ enum Demo {
             clipboard.insert("hello@example.com")
         }
 
+        Camera.shared.access = denied ? .denied : unknown ? .notDetermined : .authorized
         calendar.access = denied ? .denied : unknown ? .unknown : .granted
         if !empty {
             func event(_ day: Int, _ hour: Double, _ length: Double, _ title: String, _ color: Color, allDay: Bool = false) -> CalendarStore.Event {
@@ -54,6 +55,15 @@ enum Demo {
         if flags.contains("peek") { Peek.shared.show(.song(title: player.track?.title ?? "", artist: player.track?.artist ?? ""), for: 60) }
         if flags.contains("done") { Agent.show("Claude", "smidge-website") }
         if flags.contains("snip"), let image = Tour.cover(false).cgImage(forProposedRect: nil, context: nil, hints: nil) { Snip.choose(from: [(NSScreen.screens[0], image)]) }
+        if flags.contains("live") { // real lookups: one song with timed lyrics, one without
+            player.track = flags.contains("untimed") ? .init(id: "2", title: "Oud For Greatness", artist: "9090gate", duration: 138.5) : .init(id: "3", title: "Never Gonna Give You Up", artist: "Rick Astley", duration: 213)
+            Task { try? await Task.sleep(for: .seconds(2)); print("LYRICS", Lyrics.shared.lines.count, Lyrics.shared.note); fflush(stdout) }
+        }
+        if flags.contains("lyrics") {
+            Lyrics.shared.lines = ["Paper boats along the pier", "Every window holds a light", long ? "This is a long made-up line that needs more room than one or even two rows" : "Now the tide is coming in", "", "Leave the engine running low",
+                                   "We can drift until it’s day", "Count the harbour lights with me"].enumerated().map { .init(time: 125.5 + Double($0) * 3, text: $1) }
+        }
+        if flags.contains("waiting") { Agent.show("Claude", "smidge-website", waiting: true) }
         if flags.contains("lock") { LockPlayer.shared.show() }
         if flags.contains("listen") { Agent.listen() }
         if flags.contains("color") { Peek.shared.show(.color(hex: "#FF9F0A", .orange), for: 60) }
@@ -62,7 +72,7 @@ enum Demo {
         if flags.contains("finished") { Countdown.shared.start(now: .now - 86400) }
         for controller in controllers {
             if flags.contains("airdrop") { controller.state.dropZone = .airDrop }
-            for (name, section) in [("home", Section.home), ("files", .files), ("clipboard", .clipboard), ("calendar", .calendar), ("timer", .timer)] where flags.contains(name) {
+            for (name, section) in [("home", Section.home), ("files", .files), ("clipboard", .clipboard), ("calendar", .calendar), ("timer", .timer), ("camera", .camera)] where flags.contains(name) {
                 controller.state.section = section
                 controller.state.expanded = true
             }
@@ -130,13 +140,14 @@ enum Demo {
         Countdown.shared.reset()
         try? await Task.sleep(for: .milliseconds(300))
         check("keyboard handed back", !window.isKeyWindow && !NSApp.isActive && NSWorkspace.shared.frontmostApplication?.bundleIdentifier == front)
+        await click(30 + (NotchState.panelWidth + state.notch.width) / 2 + 17, 16); check("camera tab", state.section == .camera)
         await click(54, 16); check("home tab", state.section == .home)
         LockPlayer.shared.show()
         try? await Task.sleep(for: .milliseconds(300))
         if let lock = NSApp.windows.first(where: { $0 is NotchPanel && $0.isVisible && $0.frame.size == LockPlayer.frame(in: .zero).size }) {
             let was = player.playing
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-                lock.sendEvent(NSEvent.mouseEvent(with: type, location: CGPoint(x: 150, y: 28), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                lock.sendEvent(NSEvent.mouseEvent(with: type, location: CGPoint(x: 310, y: 28), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                                   windowNumber: lock.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
                 try? await Task.sleep(for: .milliseconds(80))
             }

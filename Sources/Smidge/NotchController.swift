@@ -93,6 +93,9 @@ final class NotchController {
 
     func isNear(_ p: CGPoint) -> Bool { visibleRect.insetBy(dx: -60, dy: -60).contains(p) }
 
+    /// Closed or on Home; the other sections have nothing to do with the song.
+    func takesSwipe(at p: CGPoint) -> Bool { visibleRect.contains(p) && (!state.expanded || state.section == .home) }
+
     func pressed(at p: CGPoint) { pressBeganInside = state.expanded && visibleRect.contains(p) }
 
     /// Called for every pointer event; does nothing unless the pointer crosses the edge.

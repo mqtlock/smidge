@@ -196,18 +196,19 @@ import Testing
 
 @Test func claudeHookIsAddedAndRemovedWithoutTouchingTheRest() throws {
     let mine = #"{"model":"opus","hooks":{"Stop":[{"hooks":[{"type":"command","command":"say hi"}]}],"PreToolUse":[]}}"#
-    let command = #""/Applications/Smidge.app/Contents/MacOS/Smidge" done Claude --hook"#
-    let on = try Agent.edit(Data(mine.utf8), command: command), twice = try Agent.edit(on, command: command)
+    let app = "/Applications/Smidge.app/Contents/MacOS/Smidge"
+    let on = try Agent.edit(Data(mine.utf8), app: app), twice = try Agent.edit(on, app: app)
+    #expect(String(decoding: on, as: UTF8.self).contains("waiting Claude --hook"))
     #expect(Agent.isConnected(on) && on == twice && !Agent.isConnected(Data(mine.utf8)))
     // An entry from another place, or from before the rename, is replaced and not doubled.
-    let old = try Agent.edit(Data(mine.utf8), command: #""/Applications/Isle.app/Contents/MacOS/Isle" done Claude --hook"#)
+    let old = Data(#"{"model":"opus","hooks":{"Stop":[{"hooks":[{"type":"command","command":"say hi"}]},{"hooks":[{"type":"command","command":"\"/Applications/Isle.app/Contents/MacOS/Isle\" done Claude --hook"}]}],"PreToolUse":[]}}"#.utf8)
     #expect(Agent.isConnected(old) && !Agent.sameCommands(old, on))
-    #expect(try Agent.sameCommands(Agent.edit(old, command: command), on))
-    let off = try Agent.edit(on, command: nil)
+    #expect(try Agent.sameCommands(Agent.edit(old, app: app), on))
+    let off = try Agent.edit(on, app: nil)
     #expect(try JSONSerialization.jsonObject(with: off) as? NSDictionary == JSONSerialization.jsonObject(with: Data(mine.utf8)) as? NSDictionary)
-    #expect(try Agent.edit(Agent.edit(Data("{}".utf8), command: command), command: nil) == Agent.edit(Data("{}".utf8), command: nil))
-    for bad in ["", "[]", "{ // comment\n}", #"{"hooks":[]}"#, #"{"hooks":{"Stop":"x"}}"#] {
-        #expect(throws: (any Error).self) { try Agent.edit(Data(bad.utf8), command: command) }
+    #expect(try Agent.edit(Agent.edit(Data("{}".utf8), app: app), app: nil) == Agent.edit(Data("{}".utf8), app: nil))
+    for bad in ["", "[]", "{ // comment\n}", #"{"hooks":[]}"#, #"{"hooks":{"Stop":"x"}}"#, #"{"hooks":{"Notification":"x"}}"#] {
+        #expect(throws: (any Error).self) { try Agent.edit(Data(bad.utf8), app: app) }
     }
     #expect(Agent.project(from: Data(#"{"cwd":"/a/my app"}"#.utf8)) == "my app" && Agent.project(from: Data("x".utf8)) == "")
 }
@@ -237,4 +238,29 @@ import Testing
 @Test func lockPlayerSitsCenteredAboveThePassword() {
     let frame = LockPlayer.frame(in: CGRect(x: 100, y: -50, width: 1512, height: 982))
     #expect(frame.midX == 856 && frame.minY == 200)
+}
+
+@Test func lyricsFollowTheSong() throws {
+    let lines = Lyrics.parse("[ar:Someone]\n[00:10.50] second\n[00:01.00][01:02.25] first\n[00:20.00]\nno time")
+    #expect(lines == [.init(time: 1, text: "first"), .init(time: 10.5, text: "second"), .init(time: 20, text: ""), .init(time: 62.25, text: "first")])
+    #expect([0, 5, 10.5, 30, 70].map { Lyrics.index(lines, at: $0) } == [nil, 0, 1, 2, 3])
+    // Another version's times would not fit, and one without times is no use.
+    let songs = [Lyrics.Song(duration: 300, syncedLyrics: "[00:01] long"), .init(duration: 200, syncedLyrics: nil), .init(duration: 202, syncedLyrics: "[00:01] right")]
+    #expect(Lyrics.choose(songs, duration: 200).first?.text == "right" && Lyrics.choose(songs, duration: 100).isEmpty)
+    let url = try #require(Lyrics.address(.init(title: "A+B (feat. C) - Remastered 2011", artist: "D & E")))
+    #expect(url.absoluteString == "https://lrclib.net/api/search?track_name=A%2BB&artist_name=D%20%26%20E")
+}
+
+@Test func swipeSkipsOncePerGesture() {
+    var swipe = Swipe()
+    #expect(swipe.add(x: -30, y: 2, began: true) == nil && swipe.add(x: -30, y: 2, began: false) == 1 && swipe.add(x: -90, y: 0, began: false) == nil)
+    #expect(swipe.add(x: 50, y: 0, began: true) == -1)
+    #expect(swipe.add(x: 50, y: 60, began: true) == nil) // mostly up or down
+}
+
+@Test func noTabHidesBehindTheNotch() {
+    for width in [160.0, 185, 200, 230] {
+        let end = NotchState.padding - 5 + CGFloat(NotchState.tabsLeft(ofNotch: width)) * NotchState.tabWidth
+        #expect(end <= (NotchState.panelWidth - width) / 2)
+    }
 }
